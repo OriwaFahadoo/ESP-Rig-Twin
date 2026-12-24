@@ -37,7 +37,7 @@ Common recipe: clean the sensor data, reduce it (often with PCA), then classify 
 Mostly optimisation: which rig goes to which well, in what order, to lose the least oil. Demand is often treated as known at the start. Closest to us are Bassi et al. 2012 (offshore, uncertain durations) and Santos et al. 2023 (predicted durations). In both, the uncertainty concerns **job length**, not **when pumps will fail**. Bassi was read in full. Santos was read in part.
 
 **What Bassi et al. 2012 already did**
-- Rigs that both drill and repair wells, offshore, with waiting wells losing oil. So a rig shared between drilling and repairs is **not** new.
+- Rigs that both drill and repair wells, offshore, with waiting wells losing oil. So a rig shared between drilling and repairs is **not** new. The paper treats both as one kind of job. Its test data do not say which wells are drilled and which are repaired.
 - Simulation with random job times, combined with a method that builds a schedule. Test cases have 100 wells and 1 to 10 rigs. Well locations are real, but much of the other data is artificial, because no public data was found.
 - It weighs lost oil against rig rent to choose the number of rigs (five in their main case).
 

@@ -31,7 +31,7 @@ Two things. A worn pump hardly heats its motor, because the motor is also less l
 With drilling, planning and platform moves switched off, the average wait matches the Pollaczek-Khinchine formula within 10%. With the new parts switched off, the model gives exactly its first results. The two ends of the selective scale reproduce the other two rules exactly. This tests the code, not how real the inputs are.
 
 **10. Is it new?**
-Say "we have not found an open model that joins pump warnings to a rig shared with drilling". Never say "first". Be open that each half has been done before. Bassi et al. (2012) schedule offshore rigs that both drill and repair, but all their jobs are known at the start. Accioly and Chiyoshi (1998) simulated rigs replacing pumps offshore, as described by Bassi. We add pump failures over time, warnings, false alarms, and the choice of what the rig does first.
+Say "we have not found an open model that joins pump warnings to a rig shared with drilling". Never say "first". Be open that each half has been done before. Bassi et al. (2012) schedule offshore rigs that both drill and repair, but all their jobs are known at the start. Accioly and Chiyoshi (1998) simulated rigs replacing pumps offshore, as described by Bassi. We add warnings and false alarms, on a rig that also drills, and we test what the rig does first. Unlike in Bassi, our pumps also fail one by one over time.
 
 **11. What would you do next?**
 Get run lives and rig logs from an operator, add current leakage as a warning sign, and make the selective rule count the pump failures likely to arrive while the rig is away.
