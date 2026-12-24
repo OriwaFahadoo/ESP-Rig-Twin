@@ -1,10 +1,12 @@
 # Data formats
 
-These files connect the physics, prediction and field models. Agree changes with the whole team. All times are in days.
+*Planned formats. No code reads or writes them yet.*
 
-## Scenario file (input to both field models)
+These files connect the failure clocks and the field model. Agree changes with the whole team. All times are in days.
 
-`scenarios/rep{r}_q{level}.csv`, one row per pump.
+## Pump life table (failure clocks to field model)
+
+`scenarios/rep{r}.csv`, one row per pump.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -12,31 +14,26 @@ These files connect the physics, prediction and field models. Agree changes with
 | `pump_seq` | int | 0 for the first pump in the well, then 1, 2, … |
 | `life_days` | float | Installation to failure |
 | `start_age_days` | float | Age at time zero for `pump_seq` 0, otherwise 0 |
-| `alarm_day` | float or empty | Days after installation when the alarm fires; empty if never |
-| `predicted_rul_days` | float or empty | Predicted remaining life at the alarm |
-| `fail_mode` | text | `wear`, `scale`, `gas`, `motor`, `cable` |
+| `fail_mode` | text | `mechanical` or `electrical`: the clock that ran out first |
+| `warning_days` | float | Longest warning the clock could give before this failure |
 
 Write enough pumps per well to cover the full horizon.
 
-## Results file (output of both field models)
+The field model adds the warnings itself, from the share of failures caught, the false alarm rate and the warning time of each case. On the decision map the warning time is set by the case. `warning_days` is used to mark where each failure cause sits on the map.
 
-`results/{model}_{policy}.csv`, one row per replication, where `model` is `simpy` or `plantsim`.
+## Results file (output of the field model)
+
+`results/runs_{rule}.csv`, one row per case and replication. The optional Plant Simulation model writes the same columns.
 
 | Column | Meaning |
 | --- | --- |
-| `rep`, `quality` | Replication and prediction quality level |
+| `rep` | Replication |
+| `false_alarms_per_pump_year`, `warning_days`, `life_shape` | The case |
 | `deferred_bbl` | Oil not produced on time |
 | `repairs`, `preventive` | Workovers on failed and on working wells |
 | `mean_wait_days` | Failure to start of workover |
 | `rig_utilization` | 0–1 |
 | `mean_drilling_delay_days` | Drilling job due date to start |
+| `drilling_delay_cost_usd` | Cost of new wells starting late |
 
-## Sensor data (physics to prediction)
-
-`data/sensors_rep{r}.parquet`, one row per pump per day. Not committed, because it can be rebuilt from the seed.
-
-`well`, `pump_seq`, `day`, `intake_pressure_pa`, `discharge_pressure_pa`, `motor_temp_c`, `vibration_g`, `current_a`, `leakage_ma`, `frequency_hz`
-
-Add noise and drift from the gauge specification in `equipment/README.md`.
-
-> The SimPy model does not read scenario files yet. It draws pump lives itself.
+> The SimPy model does not read the pump life table yet. It draws pump lives itself.

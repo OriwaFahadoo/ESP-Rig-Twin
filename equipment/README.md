@@ -57,7 +57,7 @@ Common sizes are No. 1, 2, 4 and 6 AWG, round or flat, armoured. A usual limit i
 [Kerite brochure](https://marmoniei.com/wp-content/uploads/2025/02/Kerite-Pump-Cable-Brochure-12.23.pdf). It labels these "per 100 ft", which looks like a misprint: standard copper values are per 1,000 ft.
 
 ## Downhole gauge
-**Use these numbers for the synthetic sensor noise.** Example: SLB Phoenix xt150. [Datasheet](https://www.slb.com/-/media/files/al/product-sheet/phoenix-xt150-ps.ashx)
+**Use these numbers to judge how early a sign of failure can be seen.** Example: SLB Phoenix xt150. [Datasheet](https://www.slb.com/-/media/files/al/product-sheet/phoenix-xt150-ps.ashx)
 
 | Measurement | Range | Accuracy | Resolution | Drift |
 | --- | --- | --- | --- | --- |

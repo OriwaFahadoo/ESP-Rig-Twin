@@ -1,20 +1,21 @@
-# Abstract (draft)
+# Abstract (draft, revised 24 December 2026)
 
-**Title:** How Accurate Must Failure Prediction Be? A Digital Twin of an Offshore Oil Field with One Shared Rig
+**Title:** When Is a Pump Warning Worth Moving a Shared Rig? A Simulation Study of Offshore Oil Wells
 
 **Authors:** [names, Qatar University]. A student must be first author.
 
-Electric submersible pumps lift oil from many offshore wells. When a pump fails, the well may stay shut until a rig can replace it. In a published case from offshore Qatar, a single rig served both drilling and pump replacement, and a failed well lost about three months of production. Commercial tools now predict pump failures, but acting on a prediction also has a cost: a false alarm discards a working pump and takes the rig away from other wells. How accurate a prediction must be to justify that cost remains unclear.
+Many offshore oil wells depend on an electric submersible pump, a motor and pump installed deep in the well. Replacing a failed pump usually needs a rig, and on some fields the same rig also drills new wells. In a published case from offshore Qatar, a failed well lost about three months of production waiting for the rig. Commercial tools can now warn that a pump may fail, but acting on a warning has a price. A false alarm discards a working pump and delays other wells. This study asks how reliable and how early a warning must be before a shared rig should act on it.
 
-This study develops a digital twin of a field with six platforms, 50 wells and one shared rig. Physics-based models of pump wear and motor insulation aging generate synthetic sensor data. A machine learning model uses the data to estimate remaining useful life. A discrete-event simulation, built in Siemens Plant Simulation and cross-checked in Python, then compares four rig policies: reactive repair, fixed-interval replacement, prediction-based replacement, and prediction-based replacement that also groups jobs by platform. A designed experiment varies the share of failures predicted and the false alarm rate. Results are reported with 95% confidence intervals for deferred production, rig utilization, drilling delay and total cost.
+We develop a discrete-event simulation, which follows the field job by job, for 50 wells on six platforms served by one rig. Pump life is described by two competing failure processes: electrical, from motor heating and insulation aging, and mechanical, from pump wear. Three rules are compared: wait for failure, act on every warning, and act selectively. Delays to new wells are costed, and backup pumps are examined as a scenario. The rig queue is checked against queueing theory, and results are reported with 95% confidence intervals.
 
-Early runs with uncalibrated inputs suggest that frequent false alarms can remove the benefit of prediction, even when every failure is detected. The final model will be validated against queueing theory and published field data. The main outcome is a break-even accuracy curve, which operators can use to judge whether a prediction tool is good enough to act on.
+Preliminary runs with assumed inputs suggest that no single rule is best everywhere, and that the false alarm rate has the strongest influence on which rule wins. The main result will be a decision map showing when an operator should act on a warning, act selectively, or wait.
 
-**Keywords:** digital twin, discrete-event simulation, predictive maintenance, electric submersible pump, rig scheduling
+**Keywords:** discrete-event simulation, predictive maintenance, electric submersible pump, rig scheduling, decision support
 
 ---
 
 **Before submitting**
 - [ ] Add author names, emails and affiliations
-- [ ] All three of us agree we can deliver everything described above
+- [ ] All three of us agree we can build the two failure processes, the selective rule, the cost of drilling delay and the backup-pump scenario by 5 January. None of them is in this repo yet.
 - [ ] Check the length limit and format in the submission portal
+- [ ] The "preliminary runs" sentence rests on a prototype outside this repo. Rebuild it here before the paper repeats it.
