@@ -5,7 +5,7 @@
 | Section | Main point | Owner |
 | --- | --- | --- |
 | 1. Introduction | One rig drills and repairs. A warning helps only if it is reliable and early enough. | All |
-| 2. Literature review | Prediction and rig scheduling are mostly studied apart. State the gap carefully. | CS |
+| 2. Literature review | Prediction and rig scheduling are mostly studied apart. State the gap carefully, against Bassi et al. (2012) in particular. | CS |
 | 3. Methods | | |
 | 3.1 Mechanical clock | Operating point, wear, warning time | Mechanical |
 | 3.2 Electrical clock | Circuit, temperature, insulation damage, warning time | Electrical |

@@ -32,7 +32,8 @@
 | --- | --- | --- | --- |
 | [Santos et al. 2021](https://gamma-opt.aalto.fi/publication/santos-2021/) ★ | Review of the rig scheduling literature | Abstract | Link |
 | [Santos et al. 2023](https://doi.org/10.1016/j.compchemeng.2022.108088) | Predicts workover duration, then schedules rigs. Its summary table covers earlier work. | Text (parts) | Open |
-| [Bassi et al. 2012](https://www.researchgate.net/publication/257177829_Planning_and_scheduling_a_fleet_of_rigs_using_simulation-optimization) | **Closest older work:** offshore rigs, uncertain service times, simulation with optimisation | Abstract | Library |
+| [Bassi et al. 2012](https://doi.org/10.1016/j.cie.2012.08.001) ★ | **Closest older rig study.** An offshore fleet that drills and repairs, with uncertain job times. All jobs are known at the start. No failures over time and no warnings. See `current_approaches.md`. | Text (all) | Local |
+| Accioly and Chiyoshi 1998 | Simulation of rigs that replace ESPs on fixed offshore platforms. **An older simulation of the pump and rig queue.** We have only read about it in Bassi's two texts. | Not found yet | None |
 | [Offshore rig scheduling simulation](https://www.researchgate.net/publication/370894098_Offshore_Oil_Rig_Scheduling_Simulation_a_multi-perspective_approach) | Monte Carlo simulation of offshore rigs | Abstract | Link |
 | [Fernandes et al. 2025](https://doi.org/10.1109/ISCMI67495.2025.11358459) | Rig scheduling with uncertainty. Check how close it is to our work. | Title | Library |
 | [Workover fleet sizing 2018](https://pubs.acs.org/doi/10.1021/acs.iecr.7b04500) | Deterministic and stochastic models | Abstract | Link |

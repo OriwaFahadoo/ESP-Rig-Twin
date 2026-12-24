@@ -78,4 +78,4 @@ For scale only: [RISC's 2021 report on the Buffalo field](https://riscadvisory.c
 4. [Pérez and Caicedo 2009](https://doi.org/10.2118/120889-ms), SPE-120889: the best chance of a backup-pump price.
 5. [Malone et al. 2017](https://doi.org/10.2118/185156-ms), SPE-185156: simulated pump economics, including offshore West Africa and Asia.
 6. [Bailey et al. 2006](https://doi.org/10.2118/96722-pa), SPE-96722: the standard method for pumps still running.
-7. [Bassi et al. 2012](https://doi.org/10.1016/j.cie.2012.08.001): the closest rig-scheduling study to ours. Read it before claiming what is new.
+7. [Bassi et al. 2012](https://doi.org/10.1016/j.cie.2012.08.001): the closest rig-scheduling study to ours. **Done:** read in full on 24 December. See `current_approaches.md`.

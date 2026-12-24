@@ -34,7 +34,7 @@ Every DOI below was looked up in Crossref and matches the title, authors and yea
 | --- | --- | --- | --- |
 | [Santos et al. 2023](https://doi.org/10.1016/j.compchemeng.2022.108088) | `santos2023` | 582 offshore workovers, mean 19.9 days after outliers were removed. Predicts job length, not failures. | Own text (part) |
 | [Santos et al. 2021](https://doi.org/10.1016/j.compchemeng.2021.107443) | `santos2021` | Review of 130 studies: mostly onshore; uncertainty is named as future work | Abstract |
-| [Bassi et al. 2012](https://doi.org/10.1016/j.cie.2012.08.001) | `bassi2012` | Offshore rig fleet, simulation with uncertain service times. **Closest older work.** | Abstract |
+| [Bassi et al. 2012](https://doi.org/10.1016/j.cie.2012.08.001) | `bassi2012` | Offshore rig fleet for drilling and repairs, random job times, all jobs known at the start. No failures over time, no warnings. **Closest older rig study.** | Own text (all) |
 | [Pérez et al. 2016](https://doi.org/10.1590/0101-7438.2016.036.02.0241) | `perez2016` | Example of a model with fixed, known demand | Summary of full text |
 
 ## Acting on imperfect warnings
@@ -65,12 +65,13 @@ Every DOI below was looked up in Crossref and matches the title, authors and yea
 
 ## Also in the BibTeX file
 
+- `accioly1998a`, `accioly1998b`: simulation of rigs replacing ESPs offshore. **Not read.** Details come from the reference list of `bassi2012`. Cite only as "cited in Bassi et al. (2012)" until one of them is found.
 - `damarla2026`: arXiv preprint already in the repository, own text (part). Recall 0.78, precision 0.82, on pumps left out of training.
 - `slb_qatar`: the Qatar case, a vendor page and not a reviewed paper.
 
 ## Notes
 
-- **What our paper adds.** Among these papers, none was found that combines pump-failure warnings, false alarms and one rig shared with drilling. The nearest are `bassi2012` (rigs, no failure warnings), `depater2022` (alarms and limited slots, aircraft) and `sanoubar2023` (one shared repair resource, perfect information). Write "we have not found", and read `bassi2012` in full first.
+- **What our paper adds.** Among these papers, none was found that combines pump-failure warnings, false alarms and one rig shared with drilling. The nearest are `bassi2012` (rigs that drill and repair, but no failure warnings), `depater2022` (alarms and limited slots, aircraft) and `sanoubar2023` (one shared repair resource, perfect information). Write "we have not found". `bassi2012` was read in full on 24 December and does not change this. Do not claim that a shared rig, or a simulation of ESP wells waiting for a rig, is new.
 - `lingom2022` completes the repository's `lingom_esp`. If the key changes, change it wherever it is cited.
 - `lu2025`: the journal prints this in its 2026 volume; Crossref gives 2025.
 - `carvalho2023` is left out because our study does not estimate pump parameters. It is still in the repository's own file.
