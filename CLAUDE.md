@@ -16,7 +16,7 @@ An offshore oil field has 50 wells with electric submersible pumps (ESPs) and **
 
 **What is new:** vendors sell failure prediction, and there is a large literature on rig scheduling. We have not found an open model that joins them for ESP wells sharing one rig. Say "we have not found", never "first" or "nobody has done".
 
-**The question changed on 24 December 2026.** It used to ask only how accurate prediction must be. The code still reflects the old version: see the next table.
+**The question changed on 24 December 2026.** It used to ask only how accurate prediction must be. The code now answers the new question. `analysis/compare.py` keeps the old study for the record.
 
 ## Deadlines
 
@@ -38,23 +38,26 @@ What to build is in `docs/simulation_plan.md`. Who does it is in `docs/plan.md`.
 | Rules "wait" (`reactive`) and "act on every warning" (`alarm`) | **Built** |
 | Pump and well operating point, `physics/well.py` | **Built**, tested |
 | Motor circuit and cable drop, `physics/motor.py` | **Built**, tested |
-| Policy comparison and accuracy sweep, `analysis/compare.py` | **Built**, but answers the old question |
-| Cost of drilling delay | Planned, step 1 |
-| Selective rule, with tuned cutoffs | Planned, step 2 |
-| Electrical and mechanical failure clocks | Planned, step 3 |
-| Backup-pump scenario | Planned, step 4 |
-| Decision map and break-even formula | Planned, steps 6 and 7 |
+| Policy comparison and accuracy sweep, `analysis/compare.py` | **Built**, answers the old question |
+| Cost of drilling delay, planning time, drilling campaigns | **Built**, tested |
+| Selective rule: one scale, with a break-even point fixed in advance | **Built**, tested |
+| Electrical and mechanical failure clocks, `physics/clocks.py` | **Built**, tested. Mostly assumed inputs. |
+| Backup-pump scenario | **Built**, tested |
+| Decision map, break-even formula, sensitivity, `analysis/experiments.py` | **Built**. Results in `docs/results.md`. |
 | Plant Simulation model | Optional, after 5 January |
 | Machine learning, synthetic sensor data | Dropped from this version |
 
-The physics and the field model are **not connected yet**. Pump lives come from an assumed Weibull distribution, and warnings come from a random stand-in.
+The failure clocks write `params/pump_lives.csv`, and the experiments read pump lives from it. Warnings are still a random stand-in with a set quality. `FieldConfig.from_yaml()` alone uses the assumed Weibull lives.
 
 ## Commands
 
 ```bash
 pip install -r requirements.txt
 pytest                         # must pass before every push
-python -m analysis.compare     # rebuild results/ (about 15 seconds)
+python -m physics.clocks        # rebuild params/pump_lives.csv
+python -m analysis.experiments # rebuild results/*.csv (about 6 minutes on 4 cores)
+python -m analysis.figures     # redraw the figures
+python -m analysis.compare     # the first study (about 15 seconds)
 bash research/download.sh      # fetch papers and datasheets to your computer
 ```
 
@@ -66,6 +69,9 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 | `physics/`, `simpy_model/`, `analysis/` | Code |
 | `results/` | Generated files. Never edit by hand. |
 | `docs/simulation_plan.md` | **What to build, in order, with checks and dates** |
+| `docs/results.md` | **Results, with figures** |
+| `docs/judge_questions.md` | Likely questions, short answers and evidence |
+| `docs/failure_clocks.md` | How pump lives are made, and what is assumed |
 | `docs/plan.md` | Tasks by role |
 | `docs/model.md` | Rules and simplifications of the field model |
 | `docs/physics/` | Equations, derivations and circuits (LaTeX and PDF) |
@@ -80,7 +86,7 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 1. Every number goes in `params/field.yaml` with a source or the word `assumed`.
 2. Use SI units in `physics/` and days in the field model. Name any other unit in the variable.
 3. Every random draw comes from the seed, so all rules face the same pumps.
-4. Tune the selective rule on one set of random numbers and test it on another.
+4. The selective rule is fixed in advance at θ = 1. Anything chosen from runs, such as the best θ, is chosen on one set of random numbers and tested on another.
 5. Never tune the model to a validation target and then call it validation.
 6. Report differences between rules with 95% confidence intervals, and mark ties as ties.
 7. Say "assumed inputs" wherever results appear. Do not quote savings in dollars as findings.
@@ -94,20 +100,21 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 | Compare three rules only | They are the choices an operator has |
 | Describe warnings by their quality, with no trained model | The question is what a warning is worth, not how to make one |
 | Two failure clocks, electrical and mechanical | They set how risk rises with age and how early a warning can come |
+| The selective rule is one scale with its middle point fixed in advance | With free cutoffs it could copy the other two rules and never lose |
+| 30 days of planning before a pump job in the base case | A rig job is not ready the day a pump fails. The value is assumed, and it was set before seeing results. |
 | Failure clocks run first and write a table. The rig model only reads it. | Every rule then sees identical pumps |
 | SimPy is the main model | It runs anywhere. Plant Simulation is an optional cross-check. |
 | One hypothetical field | The published case is motivation, not a field we claim to reproduce |
 
 ## Known problems
 
-1. **Drilling delay is not costed.** This flatters acting on warnings. An early prototype outside this repo suggests that costing it can reverse the result at 0.1 false alarms per pump-year.
-2. **The physics does not affect any result yet.**
-3. **The wait does not match the published case.** Reactive repair gives about 27 days, against about 3 months. Likely causes: long drilling campaigns, pump life, or time to mobilise and get parts. Find evidence before changing it.
-4. **Pump life needs a real source.** The open Kuwait study reports values that look too short for our field. See `research/papers.md`. Whether offshore pumps wear out or fail at random is also unproven, which is why the map has two panels.
-5. **Backup pumps are not modelled.**
+1. **Most inputs are assumed.** Pump life, workover time and how much pumps differ from each other move the answer most.
+2. **The wait is still shorter than the published case.** The base case gives 56 days, against about 3 months. Planning time and drilling campaigns together give 88 days, but both values are assumed, so this is an explanation and not a validation.
+3. **Pump life needs a real source.** Whether offshore pumps wear out or fail at random is unproven, which is why the map has two panels.
+4. **The selective rule ignores failures that will arrive while the rig is busy**, so it loses to waiting in some cases.
+5. **The extra price of a backup pump is unknown.** We report the price at which it stops paying.
 6. **Deferred oil is counted as lost.** Some would be produced later.
-7. **The example well is too big.** `physics/well.py` gives about 9,000 bbl/d of liquid, while the field model assumes 1,000–3,000 bbl/d of oil.
-8. **The example motor does not suit the well.** It is a 900 hp four-pole machine. The published well's pump has a 162.5 kW motor. For a smaller well, the 70 kW two-pole motor in `equipment/README.md` is the best candidate so far.
+7. **The scaled motor is an approximation.** It keeps the per-unit circuit of a much larger motor, so its losses are probably too low.
 
 ## Facts to get right
 
@@ -118,5 +125,6 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 
 ## Log
 
+- **24 Dec 2026, evening:** Built steps 1 to 7 of the simulation plan. The share of failures caught is now 60%. Added results and judge questions.
 - **24 Dec 2026:** Question changed to when a warning is worth moving the rig. Documents updated, code not yet. Added `docs/simulation_plan.md`.
 - **24 Dec 2026:** First field model, physics functions, tests, research library and physics reference.

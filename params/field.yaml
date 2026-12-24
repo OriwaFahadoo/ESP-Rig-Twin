@@ -9,33 +9,52 @@ references:
 field:
   platforms:            {value: 6, status: source, ref: slb_qatar}
   esp_wells:            {value: 50, status: source, ref: slb_qatar, note: "case reports 50+"}
-  dual_esp_wells:       {levels: [0, 9], status: design, note: "9 matches the case; not modelled yet"}
+  backup_pump_wells:    {levels: [0, 9, 47], status: design, note: "9 is the group whose gain SLB reports; 47 is the number installed since"}
   oil_rate_bbl_per_day: {range: [1000, 3000], status: assumed}
 
 pump:
-  mean_run_life_days:   {value: 1277.5, status: assumed, note: "3.5 years; to be calibrated to published run lives"}
+  mean_run_life_days:   {value: 1277.5, status: assumed, note: "3.5 years. Same as the average quoted for the ESP-RIFTS industry database in the summary of the 2013 SPE Gulf Coast ESP workshop (new technology breakout session). A second-hand figure, not offshore Gulf data"}
   weibull_shape:        {value: 1.5, status: assumed, note: "above 1 means failures become more likely with age"}
+
+# Used by physics/clocks.py. Only the speed of each clock is fitted, to the
+# mean run life above and to the electrical share below.
+failure_clocks:
+  electrical_share:    {value: 0.61, status: source, ref: "Al-Ballam et al. 2022 (Kuwait, onshore; its failure count looks too high, so treat as rough)"}
+  wear_limit:          {value: 0.25, status: assumed, note: "share of head lost when the pump counts as failed"}
+  wear_spread:         {value: 0.5, levels: [0.5, 1.0], status: assumed, note: "sd of the log of wear rate between pumps"}
+  insulation_spread:   {value: 0.5, levels: [0.5, 1.0], status: assumed, note: "sd of the log of insulation life between motors"}
+  fluid_temp_sd:       {value: 5, status: assumed, note: "deg C between wells"}
+  winding_rise:        {value: 40, status: assumed, note: "deg C above the fluid, new pump at its operating point"}
+  degrees_per_halving: {value: 10, status: source, ref: "10-degree rule for insulation life, see docs/failure_clocks.md"}
+  motor_kw:            {value: 110, status: assumed, note: "sized for the scaled well"}
+  pump_efficiency:     {value: 0.6, status: assumed}
 
 rig:
   count:                {value: 1, status: source, ref: slb_qatar}
-  day_rate_usd:         {value: 120000, status: source, ref: slb_qatar, note: "not used yet; see workover cost"}
+  day_rate_usd:         {value: 120000, status: source, ref: slb_qatar, note: "not used, to avoid counting rig days twice; see workover cost"}
   move_days:            {range: [2, 5], status: assumed}
 
 workover:
   cost_usd:             {range: [3000000, 5000000], status: source, ref: slb_qatar, note: "check whether this already includes rig days, to avoid counting them twice"}
   duration_days:        {range: [7, 15], status: assumed}
-  spare_lead_time_days: {levels: [30, 90], status: assumed, note: "not modelled yet"}
+  prep_days:            {value: 30, levels: [0, 30, 60], status: assumed, note: "planning and parts before a pump job can start"}
 
 drilling:
   wells_per_year:       {value: 2, status: assumed}
   days_per_well:        {range: [40, 60], status: assumed}
+  campaign_wells:       {value: 1, levels: [1, 4], status: assumed, note: "wells drilled back to back before the rig leaves"}
+  new_well_rate_bbl_per_day: {value: 2000, status: assumed, note: "same as the average existing well"}
 
 economics:
   oil_price_usd_per_bbl: {value: 70, status: assumed}
+  lost_oil_share:       {value: 1.0, levels: [0.5, 1.0], status: assumed, note: "1 counts all late oil as lost"}
+
+backup_pump:
+  extra_cost_usd:       {value: 0, status: assumed, note: "extra cost per workover on a well with two pumps. Zero favours backup pumps; results report the break-even value"}
 
 prediction:
   alarm_horizon_days:   {value: 60, status: design}
-  recall:               {value: 0.8, status: assumed, note: "share of failures that get an alarm"}
+  recall:               {value: 0.6, status: assumed, note: "share of failures that get an alarm. Baker Hughes reports 56% (SPE-214462)"}
   false_alarms_per_pump_year: {value: 0.1, status: assumed}
 
 policy:

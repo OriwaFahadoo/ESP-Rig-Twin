@@ -13,7 +13,7 @@ import simpy
 import yaml
 
 YEAR = 365.0
-POLICIES = ("reactive", "interval", "alarm", "opportunistic")
+POLICIES = ("reactive", "interval", "alarm", "opportunistic", "selective")
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,18 @@ class FieldConfig:
     alarm_horizon: float = 60
     recall: float = 0.8                 # share of failures that get an alarm
     false_alarms_per_year: float = 0.1  # per pump
+    prep_days: float = 0                # planning and parts, before a pump job can start
+    drill_campaign_wells: int = 1       # wells drilled back to back in one rig visit
+    new_well_rate: float = 2000         # bbl/day a late new well would have produced
+    cost_drilling_delay: bool = True
+    lost_oil_share: float = 1.0         # share of late oil that is counted as lost
+    backup_wells: int = 0               # wells with a second pump, highest rates first
+    backup_life_share: float = 1.0      # life of the second pump, as a share of a new one
+    backup_extra_cost: float = 0.0      # extra cost of each workover on such a well
+    false_alarms_use_rig: bool = True   # False only to separate the effects of false alarms
+    selectivity: float = 1.0            # selective rule: act if benefit > selectivity x cost
+    expected_wait: float = 45           # selective rule: usual wait for the rig, days
+    life_table: tuple = ()              # pump lives from physics/clocks.py; empty = Weibull
     horizon: float = 10 * YEAR
     warmup: float = 1 * YEAR
 
@@ -56,11 +68,42 @@ class FieldConfig:
             alarm_horizon=p["prediction"]["alarm_horizon_days"]["value"],
             recall=p["prediction"]["recall"]["value"],
             false_alarms_per_year=p["prediction"]["false_alarms_per_pump_year"]["value"],
+            prep_days=p["workover"]["prep_days"]["value"],
+            drill_campaign_wells=p["drilling"]["campaign_wells"]["value"],
+            new_well_rate=p["drilling"]["new_well_rate_bbl_per_day"]["value"],
+            lost_oil_share=p["economics"]["lost_oil_share"]["value"],
+            backup_extra_cost=float(p["backup_pump"]["extra_cost_usd"]["value"]),
             horizon=p["simulation"]["horizon_years"]["value"] * YEAR,
             warmup=p["simulation"]["warmup_years"]["value"] * YEAR,
         )
         values.update(overrides)
         return cls(**values)
+
+
+def share_of_warnings_right(cfg):
+    """Chance that a warning is right, from the average failure rate."""
+    caught = cfg.recall * YEAR / cfg.life_mean         # per pump-year
+    total = caught + cfg.false_alarms_per_year
+    return caught / total if total > 0 else 0.0
+
+
+def act_or_wait(cfg, rate, new_wells_waiting):
+    """Expected benefit and cost [USD] of acting on one warning now.
+
+    Uses only what an operator would know. If the warning is right, the well
+    avoids the usual wait for the rig, but no more than the warning time, and
+    gives up a little pump life. If it is wrong, a working pump is replaced,
+    the well is shut for the job, and new wells wait for the rig.
+    """
+    p = share_of_warnings_right(cfg)
+    oil = cfg.oil_price * cfg.lost_oil_share
+    job = sum(cfg.workover_days) / 2
+    visit = job + sum(cfg.move_days) / 2
+    benefit = p * min(cfg.expected_wait, cfg.alarm_horizon) * rate * oil
+    wasted = (cfg.workover_cost + job * rate * oil
+              + visit * new_wells_waiting * cfg.new_well_rate * oil)
+    life_given_up = cfg.workover_cost * min(cfg.alarm_horizon / cfg.life_mean, 1)
+    return benefit, (1 - p) * wasted + p * life_given_up
 
 
 @dataclass
@@ -70,10 +113,16 @@ class Result:
     repairs: int = 0            # workovers on failed wells
     preventive: int = 0         # workovers on wells still producing
     waits: list = dc_field(default_factory=list)   # failure to workover start
+    false_preventive: int = 0   # of which, pumps that were not about to fail
+    backup_workovers: int = 0   # workovers on wells with a backup pump
+    late_well_days: float = 0.0 # days that new wells started late, summed over wells
+    deferred_cost: float = 0.0
+    drilling_cost: float = 0.0
+    workover_cost: float = 0.0
     rig_busy_days: float = 0.0
     drill_waits: list = dc_field(default_factory=list)
     rig_utilization: float = 0.0
-    cost_usd: float = 0.0       # deferred revenue + workovers
+    cost_usd: float = 0.0       # late oil + late new wells + workovers
 
     @property
     def mean_wait(self):
@@ -86,6 +135,10 @@ class _Well:
         self.pump = 0            # sequence number of the installed pump
         self.failed_at = None
         self.flagged_at = None   # when a preventive job was requested
+        self.accepted_at = None  # when the rule decided to act on the warning
+        self.fails_at = None     # hidden from the rules, used only for counting
+        self.detected = False
+        self.backup = False      # has a second pump
         self.down_from = None    # set while a workover is under way
 
 
@@ -98,6 +151,8 @@ class _Field:
         rng = np.random.default_rng((*self.key, 0))
         rates = rng.uniform(*cfg.oil_rate, cfg.wells)
         self.wells = [_Well(i, i % cfg.platforms, r) for i, r in enumerate(rates)]
+        for well in sorted(self.wells, key=lambda w: -w.rate)[:cfg.backup_wells]:
+            well.backup = True
         self.rig_rng = np.random.default_rng((*self.key, 1))
         self.drill_queue, self.rig_platform = [], 0
         self.job_start = None
@@ -114,29 +169,40 @@ class _Field:
         number, so every policy faces the same pumps."""
         cfg = self.cfg
         rng = np.random.default_rng((*self.key, 2, well.index, well.pump))
-        scale = cfg.life_mean / gamma(1 + 1 / cfg.life_shape)
         # The first pumps are already part-used, so failures are spread out.
         age = rng.uniform(0, cfg.life_mean) if first else 0.0
-        life = scale * rng.weibull(cfg.life_shape)
+        life = self.draw_life(rng)
         while life <= age:
-            life = scale * rng.weibull(cfg.life_shape)
+            life = self.draw_life(rng)
         detected = rng.random() < cfg.recall
-        gap = rng.exponential()
-        well.failed_at = well.flagged_at = None
+        gap, switch = rng.exponential(), 0.0
+        if well.backup:
+            # The second pump takes over when the first fails, so the rig is
+            # needed only after both. Warnings count only for the second pump.
+            switch = max(life - age, 0)
+            life += self.draw_life(rng) * cfg.backup_life_share
+        well.failed_at = well.flagged_at = well.accepted_at = None
+        well.fails_at, well.detected = self.env.now + life - age, detected
         self.env.process(self.fail_later(well, well.pump, life - age))
 
         flag = None
         if self.policy == "interval":
             flag = max(cfg.interval_days - age, 0)
-        elif self.policy in ("alarm", "opportunistic"):
+        elif self.policy in ("alarm", "opportunistic", "selective"):
             times = []
             if detected:
-                times.append(max(life - age - cfg.alarm_horizon, 0))
+                times.append(max(life - age - cfg.alarm_horizon, switch))
             if cfg.false_alarms_per_year > 0:
-                times.append(gap * YEAR / cfg.false_alarms_per_year)
+                times.append(switch + gap * YEAR / cfg.false_alarms_per_year)
             flag = min(times, default=None)
         if flag is not None:
             self.env.process(self.flag_later(well, well.pump, flag))
+
+    def draw_life(self, rng):
+        cfg = self.cfg
+        if cfg.life_table:
+            return cfg.life_table[rng.integers(len(cfg.life_table))]
+        return cfg.life_mean / gamma(1 + 1 / cfg.life_shape) * rng.weibull(cfg.life_shape)
 
     def fail_later(self, well, pump, delay):
         yield self.env.timeout(delay)
@@ -144,21 +210,65 @@ class _Field:
             well.failed_at = self.env.now
             if self.env.now >= self.cfg.warmup:
                 self.res.failures += 1
-            self.notify()
+            self.notify_when_ready(well)
 
     def flag_later(self, well, pump, delay):
         yield self.env.timeout(delay)
         if well.pump == pump and well.failed_at is None:
             well.flagged_at = self.env.now
+            if self.policy != "selective" or self.worth_acting(well):
+                self.accept(well)
+
+    def accept(self, well):
+        """Put a warned well on the rig's list. Planning starts now."""
+        well.accepted_at = self.env.now
+        if not self.cfg.false_alarms_use_rig and self.is_false(well):
+            self.env.process(self.without_rig(well, well.pump))
+        else:
+            self.notify_when_ready(well)
+
+    def is_false(self, well):
+        """Would this pump have kept running past the warning time?"""
+        early = well.fails_at - self.env.now > self.cfg.alarm_horizon + 1e-6
+        return early or not well.detected
+
+    def worth_acting(self, well):
+        benefit, cost = act_or_wait(self.cfg, well.rate, len(self.drill_queue)
+                                    * self.cfg.drill_campaign_wells)
+        return benefit > self.cfg.selectivity * cost
+
+    def ready_at(self, well):
+        start = well.accepted_at if well.accepted_at is not None else well.failed_at
+        return start + self.cfg.prep_days
+
+    def ready(self, well):
+        return self.ready_at(well) <= self.env.now + 1e-9
+
+    def notify_when_ready(self, well):
+        if self.ready(well):
             self.notify()
+        else:
+            self.env.process(self.notify_at(self.ready_at(well)))
+
+    def notify_at(self, time):
+        yield self.env.timeout(time - self.env.now)
+        self.notify()
+
+    def without_rig(self, well, pump):
+        """Replace a wrongly flagged pump without using the rig (test case only)."""
+        yield self.env.timeout(self.cfg.prep_days)
+        if well.pump == pump:
+            yield from self.workover(well)
 
     # --- rig -------------------------------------------------------------
     def drilling_program(self):
         rng = np.random.default_rng((*self.key, 3))
         while True:
-            yield self.env.timeout(YEAR / self.cfg.drill_wells_per_year)
+            yield self.env.timeout(YEAR * self.cfg.drill_campaign_wells
+                                   / self.cfg.drill_wells_per_year)
             self.drill_queue.append((self.env.now, int(rng.integers(self.cfg.platforms)),
-                                     rng.uniform(*self.cfg.drill_days)))
+                                     sum(rng.uniform(*self.cfg.drill_days)
+                                         for _ in range(self.cfg.drill_campaign_wells))))
             self.notify()
 
     def notify(self):
@@ -166,8 +276,15 @@ class _Field:
             self.wake.succeed()
 
     def next_well(self):
-        failed = [w for w in self.wells if w.failed_at is not None]
-        flagged = [w for w in self.wells if w.failed_at is None and w.flagged_at is not None]
+        if self.policy == "selective":     # the drilling queue may have changed
+            for w in self.wells:
+                if (w.failed_at is None and w.flagged_at is not None
+                        and w.accepted_at is None and self.worth_acting(w)):
+                    self.accept(w)
+        failed = [w for w in self.wells if w.failed_at is not None and self.ready(w)]
+        flagged = [w for w in self.wells
+                   if w.failed_at is None and w.accepted_at is not None and self.ready(w)
+                   and (self.cfg.false_alarms_use_rig or not self.is_false(w))]
         if self.policy == "opportunistic":
             here = [w for w in failed + flagged if w.platform == self.rig_platform]
             if here:
@@ -194,10 +311,14 @@ class _Field:
                 due, platform, days = self.drill_queue.pop(0)
                 if env.now >= self.cfg.warmup:
                     self.res.drill_waits.append(env.now - due)
+                self.add_late_well(due, env.now)
                 yield from self.move(platform)
                 yield env.timeout(days)
             self.res.rig_busy_days += self.measured(start, env.now)
             self.job_start = None
+
+    def add_late_well(self, due, start):
+        self.res.late_well_days += self.measured(due, start) * self.cfg.drill_campaign_wells
 
     def move(self, platform):
         if platform != self.rig_platform:
@@ -215,8 +336,10 @@ class _Field:
                 self.res.waits.append(env.now - well.failed_at)
             else:
                 self.res.preventive += 1
+                self.res.false_preventive += self.is_false(well)
+            self.res.backup_workovers += well.backup
         well.pump += 1           # the old pump can no longer fail or be flagged
-        well.failed_at, well.flagged_at = None, None
+        well.failed_at = well.flagged_at = well.accepted_at = None
         well.down_from = down_from
         rng = np.random.default_rng((*self.key, 4, well.index, well.pump))
         yield env.timeout(rng.uniform(*self.cfg.workover_days))
@@ -237,9 +360,16 @@ class _Field:
             down = w.failed_at if w.failed_at is not None else w.down_from
             if down is not None:
                 res.deferred_bbl += self.measured(down, cfg.horizon) * w.rate
+        for due, _, _ in self.drill_queue:      # new wells still waiting at the end
+            self.add_late_well(due, cfg.horizon)
         res.rig_utilization = res.rig_busy_days / (cfg.horizon - cfg.warmup)
-        res.cost_usd = (res.deferred_bbl * cfg.oil_price
-                        + (res.repairs + res.preventive) * cfg.workover_cost)
+        oil = cfg.oil_price * cfg.lost_oil_share
+        res.deferred_cost = res.deferred_bbl * oil
+        res.drilling_cost = (res.late_well_days * cfg.new_well_rate * oil
+                             if cfg.cost_drilling_delay else 0.0)
+        res.workover_cost = ((res.repairs + res.preventive) * cfg.workover_cost
+                             + res.backup_workovers * cfg.backup_extra_cost)
+        res.cost_usd = res.deferred_cost + res.drilling_cost + res.workover_cost
         return res
 
 

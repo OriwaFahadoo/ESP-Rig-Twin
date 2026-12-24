@@ -1,6 +1,6 @@
 # Data formats
 
-*Planned formats. No code reads or writes them yet.*
+*What the code uses now: `params/pump_lives.csv`, written by `physics/clocks.py`, with columns `life_days`, `fail_mode` and `warning_days`. Each pump in the rig model draws one row from its own random numbers. The formats below are the first plan. They would only be needed for the optional Plant Simulation model.*
 
 These files connect the failure clocks and the field model. Agree changes with the whole team. All times are in days.
 
@@ -36,4 +36,3 @@ The field model adds the warnings itself, from the share of failures caught, the
 | `mean_drilling_delay_days` | Drilling job due date to start |
 | `drilling_delay_cost_usd` | Cost of new wells starting late |
 
-> The SimPy model does not read the pump life table yet. It draws pump lives itself.

@@ -1,4 +1,7 @@
-"""Compare rig policies and sweep prediction quality.
+"""First version of the study: compare rig policies and sweep prediction quality.
+
+Kept for the record, with the parts added later switched off (planning time,
+cost of drilling delay). The current study is analysis/experiments.py.
 
 Run from the repository root:  python -m analysis.compare
 Writes results/policies.csv, results/sweep.csv and results/sweep.png.
@@ -15,7 +18,8 @@ import numpy as np
 from scipy import stats
 
 from simpy_model import FieldConfig, simulate
-from simpy_model.field import POLICIES
+
+POLICIES = ("reactive", "interval", "alarm", "opportunistic")
 
 REPS = 30
 OUT = Path(__file__).parents[1] / "results"
@@ -39,7 +43,7 @@ def write(name, rows):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    cfg = FieldConfig.from_yaml()
+    cfg = FieldConfig.from_yaml(recall=0.8, prep_days=0, cost_drilling_delay=False)
     base = runs(cfg, "reactive")
     base_cost = np.array([r.cost_usd for r in base]) / 1e6
 

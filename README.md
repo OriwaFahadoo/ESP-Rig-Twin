@@ -2,7 +2,7 @@
 
 **An open simulation of an offshore oil field that asks: when is a pump warning worth moving the only rig?**
 
-> **Status: early development (started December 2026).** A first field simulation runs and is tested. Its inputs are not calibrated yet, so the numbers below are illustrative. The research question was sharpened on 24 December 2026 and the code has not caught up yet. See the [roadmap](#roadmap).
+> **Status: early development (started December 2026).** The simulation runs and is tested. Its inputs are not calibrated yet, so the results below are illustrative. See the [roadmap](#roadmap).
 
 ## The problem
 
@@ -12,13 +12,18 @@ Commercial tools can predict pump failures. Acting on a warning has a price: a f
 
 **Our question:** when one rig must both drill wells and replace failed pumps, how reliable and how early must a warning be before the rig should act on it? We have not found an open model that answers this.
 
-## First illustrative result
+## First illustrative results
 
-![Saving and drilling delay against prediction quality](results/sweep.png)
+![Decision map](results/decision_map.png)
 
-With these assumed inputs, too many false alarms wipe out the benefit of prediction. At 0.3 false alarms per pump-year, acting on predictions costs more than waiting for failures, even when every failure is predicted. The rig also falls years behind on drilling.
+With these assumed inputs:
 
-**This chart does not count the cost of delayed drilling**, so it makes acting on warnings look better than it is. Adding that cost is the first step of the [simulation plan](docs/simulation_plan.md).
+- With few false alarms (0.03 per pump per year or less), acting on every warning is cheapest in almost every case.
+- With many (0.2 or more), it overloads the rig and costs more than waiting for failures.
+- In between, the answer depends on how pumps fail and how busy the rig is.
+- Where a well can take a backup pump, that helps more than warnings do.
+
+All results, including those that go against the idea: [`docs/results.md`](docs/results.md).
 
 ## Quick start
 
@@ -32,7 +37,9 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 pytest                           # run the tests
-python -m analysis.compare       # recreate the results and figure
+python -m physics.clocks         # recreate the pump lives
+python -m analysis.experiments   # recreate the results (about 6 minutes on 4 cores)
+python -m analysis.figures       # redraw the figures
 ```
 
 Or run one simulation from Python:
@@ -44,20 +51,20 @@ result = simulate(policy="alarm", seed=2027)
 print(result.mean_wait, result.cost_usd)
 ```
 
-## What the full project will do
+## What the project does
 
 1. **Models two ways a pump fails:** mechanical, from pump wear, and electrical, from motor heat and insulation aging. Each sets how long a pump lasts and how early a warning could come.
 2. **Simulates the field:** 50 wells, 6 platforms, 1 shared rig and a drilling queue, with a cost for delayed drilling.
 3. **Compares three rules** for acting on a warning, at different false alarm rates and warning times.
 4. **Tests backup pumps** as a scenario.
 
-The main output will be a **decision map** showing which rule costs least, and where the answer is too close to call.
+The main output is a **decision map** showing which rule costs least, and where the answer is too close to call.
 
 | Rule | What the rig does | State |
 | --- | --- | --- |
 | Wait | Replaces failed pumps only | Built (`reactive`) |
 | Act on every warning | Also replaces every pump with a warning | Built (`alarm`) |
-| Act selectively | Goes to a warned well only when few drilling jobs are waiting and the well produces enough oil | Planned |
+| Act selectively | Goes to a warned well only when the expected benefit is greater than the expected cost | Built (`selective`) |
 
 The code also has a fixed-age rule (`interval`) and a same-platform rule (`opportunistic`) from the first version.
 
@@ -70,19 +77,21 @@ params/field.yaml
 physics/  ->  pump life table  ->  simpy_model/  ->  analysis/  ->  results/
 ```
 
-The link from `physics/` to `simpy_model/` is planned, not built. **Everything runs without any Siemens software.** A second model in Siemens Plant Simulation is an optional cross-check.
+The failure clocks in `physics/clocks.py` give the pump lives that `simpy_model/` uses. **Everything runs without any Siemens software.** A second model in Siemens Plant Simulation is an optional cross-check.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | [`CLAUDE.md`](CLAUDE.md) | **Project guide: current state, rules, decisions and known problems** |
-| [`docs/simulation_plan.md`](docs/simulation_plan.md) | What will be built, in what order, and how it is checked |
+| [`docs/results.md`](docs/results.md) | **Results, with figures** |
+| [`docs/judge_questions.md`](docs/judge_questions.md) | Likely questions and short answers |
+| [`docs/simulation_plan.md`](docs/simulation_plan.md) | The plan the model was built from |
 | [`docs/plan.md`](docs/plan.md) | Tasks for the three team roles |
 | `params/field.yaml` | Every input value, marked with its source or as an assumption |
 | `simpy_model/` | Field and rig simulation |
 | `physics/` | Pump, well, motor and cable models |
-| `analysis/`, `results/` | Policy comparison and its outputs (first version of the question) |
+| `analysis/`, `results/` | Experiments, figures and their outputs |
 | `tests/` | Automated tests |
 | [`docs/`](docs) | Model rules, data formats, optional Plant Simulation model |
 | [`docs/physics/esp_physics.pdf`](docs/physics/esp_physics.pdf) | Equations, derivations and circuits |
@@ -97,27 +106,27 @@ The link from `physics/` to `simpy_model/` is planned, not built. **Everything r
 - [x] First SimPy field model with four rig policies
 - [x] Check against M/G/1 queueing theory
 - [x] Steady-state pump, well, motor and cable models
-- [ ] Cost of drilling delay
-- [ ] Selective rule, with tuned cutoffs
-- [ ] Mechanical and electrical failure models, connected to the field model
-- [ ] Backup-pump scenario
-- [ ] Extreme-case checks and comparison with published pump life
-- [ ] Decision map, sensitivity and break-even formula
+- [x] Cost of drilling delay
+- [x] Selective rule, fixed in advance
+- [x] Mechanical and electrical failure models, connected to the field model
+- [x] Backup-pump scenario
+- [x] Extreme-case checks
+- [ ] Comparison with published pump life
+- [x] Decision map, sensitivity and break-even formula
 - [ ] Optional: Plant Simulation cross-check
 
 ## Checks
 
 - **Done:** the rig wait matches queueing theory in a simplified case. This checks the code, not reality.
-- **Planned:** extreme cases, such as no failures, no drilling and useless warnings.
+- **Done:** extreme cases, such as no failures, perfect warnings and useless warnings.
 - **Planned:** compare pump lives with published field data.
-- **Known gap:** the published Qatar case reports a wait of about three months, and the model gives about 27 days. We will report the gap and not tune it away.
+- **Known gap:** the published Qatar case reports a wait of about three months, and the base case gives 56 days. [Results](docs/results.md) explain the likely causes.
 
 ## Limitations
 
 - No operator data is used. Warnings are described by how many failures they catch, how often they are false and how early they come. They do not come from a real prediction tool.
-- Drilling delay is reported but not yet included in the cost.
-- The pump and motor models do not affect any result yet.
-- We study one hypothetical field, without backup pumps so far.
+- Pump lives come from simple models of wear and motor heat. Their speed is fitted to an average life and a share of electrical failures, and the spread between pumps is assumed.
+- We study one hypothetical field.
 - Many inputs are assumptions, marked as such in `params/field.yaml`.
 - This is a research and teaching tool, not a basis for real operating decisions.
 

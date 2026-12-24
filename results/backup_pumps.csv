@@ -1,0 +1,6 @@
+backup_wells,second_pump_life_share,rig_use_wait,saves_backup_only,backup_only_ci95,saves_backup_and_act,backup_and_act_ci95,saves_backup_and_perfect_warnings,backup_and_perfect_warnings_ci95,warnings_still_save,still_ci95,break_even_extra_cost_musd_per_job
+0,1.0,0.815,0.0,0.0,268.8,24.5,791.4,18.2,268.8,24.5,
+9,1.0,0.765,260.9,16.7,539.8,22.7,929.9,21.7,278.9,18.8,25.5
+47,1.0,0.547,978.0,27.9,1170.0,26.4,1323.3,27.1,192.0,8.8,18.4
+9,0.5,0.784,160.6,14.6,467.9,23.4,873.1,21.1,307.3,20.1,10.7
+47,0.5,0.653,637.5,22.3,948.7,24.1,1138.3,25.1,311.1,11.7,8.2

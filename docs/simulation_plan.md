@@ -1,6 +1,6 @@
 # Simulation plan
 
-*Written 24 December 2026. This is a plan. Only the parts marked "built" below exist in the code.*
+*Written 24 December 2026. Steps 1 to 4, 6 and 7 were built the same evening; see [`results.md`](results.md). The rig-free scenario was not built. This page is kept as the plan it was. The main change: the selective rule no longer has tuned cutoffs K and Q. It is now one scale fixed in advance (see [`model.md`](model.md)), because tuned cutoffs could copy the other two rules.*
 
 ## What the simulation must answer
 

@@ -24,6 +24,8 @@
 5. How the rig spends its time under each rule
 
 ## Questions to prepare for
+Short answers are in [`docs/judge_questions.md`](../docs/judge_questions.md).
+
 - Your inputs are assumed, so why should an operator believe the map?
 - The Qatar field already uses backup pumps. Why not just do that?
 - Your model gives a shorter wait than the published case. Why?
