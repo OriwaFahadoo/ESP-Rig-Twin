@@ -4,7 +4,7 @@
 #         "design"  = a modelling choice
 
 references:
-  slb_qatar: https://www.slb.com/resource-library/case-study/al/dual-esp-nine-wells-qatar-cs
+  slb_qatar: https://www.slb.com/resource-library/case-study-with-navigation/al/dual-esp-nine-wells-qatar-cs
 
 field:
   platforms:            {value: 6, status: source, ref: slb_qatar}

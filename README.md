@@ -6,7 +6,7 @@
 
 ## The problem
 
-Electric submersible pumps (ESPs) lift oil from wells. When one fails offshore, the well can stay shut until a rig is free to replace the pump. In a [published case from offshore Qatar](https://www.slb.com/resource-library/case-study/al/dual-esp-nine-wells-qatar-cs), one rig handled both drilling and pump replacements, and the operator estimated that a failed well without a backup pump would wait about three months.
+Electric submersible pumps (ESPs) lift oil from wells. When one fails offshore, the well can stay shut until a rig is free to replace the pump. In a [published case from offshore Qatar](https://www.slb.com/resource-library/case-study-with-navigation/al/dual-esp-nine-wells-qatar-cs), one rig handled both drilling and pump replacements, and the operator estimated that a failed well without a backup pump would wait about three months.
 
 Commercial tools can predict pump failures. Acting on a warning has a price: a false alarm throws away a working pump and takes the rig away from other wells. A warning can also come too late for a busy rig.
 

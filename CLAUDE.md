@@ -125,7 +125,7 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 
 ## Facts to get right
 
-- **The case:** offshore field near Qatar, 6 production platforms, more than 50 ESP wells, one rig, USD 120,000 per rig day, USD 3–5 million per ESP workover. [SLB case study](https://www.slb.com/resource-library/case-study/al/dual-esp-nine-wells-qatar-cs)
+- **The case:** offshore field near Qatar, 6 production platforms, more than 50 ESP wells, one rig, USD 120,000 per rig day, USD 3–5 million per ESP workover. [SLB case study](https://www.slb.com/resource-library/case-study-with-navigation/al/dual-esp-nine-wells-qatar-cs)
 - That field now has 47 wells with a backup pump. Use it as motivation for the shared-rig problem, and test backup pumps as a scenario.
 - The case page does not say whether the workover cost includes rig days. Do not add both.
 - Published false alarm rates often count healthy pumps flagged, not alarms per pump per year. Convert them before placing a product on the map.
