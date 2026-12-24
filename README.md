@@ -6,7 +6,7 @@
 
 ## The problem
 
-Electric submersible pumps (ESPs) lift oil from wells. When one fails offshore, the well can stay shut until a rig is free to replace the pump. In a [published case from offshore Qatar](https://www.slb.com/resource-library/case-study/al/dual-esp-nine-wells-qatar-cs), one rig handled both drilling and pump replacements, and a failed well waited about three months.
+Electric submersible pumps (ESPs) lift oil from wells. When one fails offshore, the well can stay shut until a rig is free to replace the pump. In a [published case from offshore Qatar](https://www.slb.com/resource-library/case-study/al/dual-esp-nine-wells-qatar-cs), one rig handled both drilling and pump replacements, and the operator estimated that a failed well without a backup pump would wait about three months.
 
 Commercial tools can predict pump failures. Acting on a warning has a price: a false alarm throws away a working pump and takes the rig away from other wells. A warning can also come too late for a busy rig.
 
@@ -18,10 +18,10 @@ Commercial tools can predict pump failures. Acting on a warning has a price: a f
 
 With these assumed inputs:
 
-- With few false alarms (0.03 per pump per year or less), acting on every warning is cheapest in almost every case.
-- With many (0.2 or more), it overloads the rig and costs more than waiting for failures.
-- In between, the answer depends on how pumps fail and how busy the rig is.
-- Where a well can take a backup pump, that helps more than warnings do.
+- **What the rig does with a warning matters as much as how good the warning is.**
+- If waiting new wells go before warned wells, acting on every warning is cheapest or tied in nearly every case, even with many false alarms.
+- If warned wells go first, 0.2 or more false alarms per pump per year overload the rig when warnings come 60 days ahead or more. Being selective or waiting is then cheaper.
+- Backup pumps on most wells help more than even perfect warnings, before the extra price of the backup.
 
 All results, including those that go against the idea: [`docs/results.md`](docs/results.md).
 
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 
 pytest                           # run the tests
 python -m physics.clocks         # recreate the pump lives
-python -m analysis.experiments   # recreate the results (about 6 minutes on 4 cores)
+python -m analysis.experiments   # recreate the results (about 11 minutes on 4 cores)
 python -m analysis.figures       # redraw the figures
 ```
 
@@ -85,6 +85,7 @@ The failure clocks in `physics/clocks.py` give the pump lives that `simpy_model/
 | --- | --- |
 | [`CLAUDE.md`](CLAUDE.md) | **Project guide: current state, rules, decisions and known problems** |
 | [`docs/results.md`](docs/results.md) | **Results, with figures** |
+| [`docs/rig_rules.md`](docs/rig_rules.md) | How the rig treats warnings, and why |
 | [`docs/judge_questions.md`](docs/judge_questions.md) | Likely questions and short answers |
 | [`docs/simulation_plan.md`](docs/simulation_plan.md) | The plan the model was built from |
 | [`docs/plan.md`](docs/plan.md) | Tasks for the three team roles |
@@ -120,12 +121,12 @@ The failure clocks in `physics/clocks.py` give the pump lives that `simpy_model/
 - **Done:** the rig wait matches queueing theory in a simplified case. This checks the code, not reality.
 - **Done:** extreme cases, such as no failures, perfect warnings and useless warnings.
 - **Planned:** compare pump lives with published field data.
-- **Known gap:** the published Qatar case reports a wait of about three months, and the base case gives 56 days. [Results](docs/results.md) explain the likely causes.
+- **Known gap:** the operator in the Qatar case estimated a wait of about three months, and the base case gives 56 days. [Results](docs/results.md) explain the likely causes.
 
 ## Limitations
 
 - No operator data is used. Warnings are described by how many failures they catch, how often they are false and how early they come. They do not come from a real prediction tool.
-- Pump lives come from simple models of wear and motor heat. Their speed is fitted to an average life and a share of electrical failures, and the spread between pumps is assumed.
+- Pump lives come from simple models of wear and motor heat. Their speed is fitted to a published average life (3 to 4 years, one field offshore Abu Dhabi) and a share of electrical failures, and the spread between pumps is assumed.
 - We study one hypothetical field.
 - Many inputs are assumptions, marked as such in `params/field.yaml`.
 - This is a research and teaching tool, not a basis for real operating decisions.

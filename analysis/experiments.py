@@ -1,7 +1,7 @@
 """All experiments of the study. Run from the repository root:
 
     python -m physics.clocks         # writes params/pump_lives.csv
-    python -m analysis.experiments   # writes results/*.csv, about 10 minutes
+    python -m analysis.experiments   # writes results/*.csv, about 10 minutes on 4 cores
     python -m analysis.figures       # draws results/*.png
 
 Every comparison uses the same pumps for every rule and gives a 95% confidence
@@ -21,7 +21,7 @@ from simpy_model import FieldConfig
 from simpy_model.field import act_or_wait
 
 REPS, TUNE_REPS = 100, 50
-FALSE_ALARMS = (0, 0.03, 0.1, 0.2, 0.3)
+FALSE_ALARMS = (0, 0.03, 0.1, 0.2, 0.3, 0.5)
 WARNING_DAYS = (10, 30, 60, 90, 120)
 SCALE = (0, 0.25, 0.5, 1, 2, 4, 1e12)     # 0 = act on every warning, 1e12 = wait
 RULES = ("reactive", "alarm", "selective")
@@ -40,17 +40,19 @@ def at_random(cfg):
 
 
 def best_rule(cost):
-    """Cheapest rule, and whether it is clearly cheaper than each other rule.
+    """Cheapest rule, and every rule that is not clearly more expensive.
     Where the selective rule makes exactly the same choices as one of the
     other two, it is that rule, and only the two are compared."""
     if any(np.array_equal(cost["selective"], cost[k]) for k in cost if k != "selective"):
         cost = {k: v for k, v in cost.items() if k != "selective"}
-    order = sorted(cost, key=lambda k: cost[k].mean())
-    for other in order[1:]:
-        m, ci = mean_ci(cost[other] - cost[order[0]])
-        if m - ci <= 0:
-            return order[0], "too close to call"
-    return order[0], order[0]
+    best = min(cost, key=lambda k: cost[k].mean())
+    tied = [best]
+    for other in cost:
+        if other != best:
+            m, ci = mean_ci(cost[other] - cost[best])
+            if m - ci <= 0:
+                tied.append(other)
+    return best, " = ".join(sorted(tied, key=list(NAMES.values()).index))
 
 
 def three_rules(cfgs, labels, reps=REPS):
@@ -60,7 +62,7 @@ def three_rules(cfgs, labels, reps=REPS):
     for i, (cfg, label) in enumerate(zip(cfgs, labels)):
         r = dict(zip(RULES, res[3 * i:3 * i + 3]))
         cost = {NAMES[p]: costs(r[p]) for p in RULES}
-        cheapest, clear = best_rule(cost)
+        cheapest, tied = best_rule(cost)
         row = dict(label, wait_cost_musd=round(cost["wait"].mean(), 1))
         for p, tag in (("alarm", "act"), ("selective", "selective")):
             m, ci = mean_ci(cost["wait"] - cost[NAMES[p]])
@@ -68,12 +70,12 @@ def three_rules(cfgs, labels, reps=REPS):
         for p, tag in (("reactive", "wait"), ("alarm", "act"), ("selective", "selective")):
             row[f"rig_use_{tag}"] = round(np.mean([x.rig_utilization for x in r[p]]), 3)
         row["usual_wait_days"] = round(cfg.expected_wait, 1)
-        row["cheapest"], row["verdict"] = cheapest, clear
+        row["cheapest"], row["verdict"] = cheapest, tied
         rows.append(row)
     return rows
 
 
-def decision_map():
+def map_cases():
     cfgs, labels = [], []
     for kind in ("clocks", "random"):
         for f in FALSE_ALARMS:
@@ -82,9 +84,22 @@ def decision_map():
                 cfgs.append(c if kind == "clocks" else at_random(c))
                 labels.append({"failures": kind, "false_alarms_per_pump_year": f,
                                "warning_days": days})
-    write("decision_map.csv", three_rules(cfgs, labels))
+    return cfgs, labels
 
-    # The whole scale: choose the best point on pilot runs, then test it.
+
+def decision_map():
+    """The map, once for each order of work (docs/rig_rules.md)."""
+    cfgs, labels = map_cases()
+    rows = []
+    for first in ("drilling", "warned wells"):
+        rows += three_rules([replace(c, drilling_first=first == "drilling") for c in cfgs],
+                            [dict(served_first=first, **x) for x in labels])
+    write("decision_map.csv", rows)
+
+
+def selectivity_scale():
+    """The whole scale: choose the best point on pilot runs, then test it."""
+    cfgs, labels = map_cases()
     cfgs = with_usual_wait(cfgs)
     jobs = [(replace(c, selectivity=s), "selective") for c in cfgs for s in SCALE]
     pilot, test = run_all(jobs, TUNE_REPS, PILOT_SEED), run_all(jobs, REPS)
@@ -102,11 +117,30 @@ def decision_map():
     write("selectivity_scale.csv", rows)
 
 
+def rig_rules():
+    """What each rule for treating warnings does to the answer."""
+    b, cfgs, labels = base(), [], []
+    for kind in ("clocks", "random"):
+        for f in (0.1, 0.2, 0.3, 0.5):
+            for spread in (0.5, 0):
+                for first in (True, False):
+                    for expires in (True, False):
+                        c = replace(b, false_alarms_per_year=f, drilling_first=first,
+                                    warning_spread=spread,
+                                    warning_expiry=(1 + spread) if expires else 0)
+                        cfgs.append(c if kind == "clocks" else at_random(c))
+                        labels.append({"failures": kind, "false_alarms_per_pump_year": f,
+                                       "warning_times": "uneven" if spread else "exact",
+                                       "served_first": "drilling" if first else "warned wells",
+                                       "warnings_run_out": "yes" if expires else "no"})
+    write("rig_rules.csv", three_rules(cfgs, labels))
+
+
 def false_alarm_or_busy_rig():
     """Split the harm of false alarms into wasted pumps and lost rig time."""
     rows = []
     for wells in (0, 1, 2):
-        for f in (0.1, 0.2, 0.3):
+        for f in (0.1, 0.2, 0.3, 0.5):
             c = replace(base(), drill_wells_per_year=wells, false_alarms_per_year=f)
             none = replace(c, false_alarms_per_year=0)
             wait, clean, full, no_rig = run_all(
@@ -145,7 +179,7 @@ def backup_pumps():
             if wells == 0 and share != 1.0:
                 continue
             c = replace(base(), backup_wells=wells, backup_life_share=share)
-            ideal = replace(c, recall=1, false_alarms_per_year=0)
+            ideal = replace(c, recall=1, false_alarms_per_year=0, warning_spread=0)
             wait, act, best = run_all([(c, "reactive"), (c, "alarm"), (ideal, "alarm")], REPS)
             none = costs(wait) if none is None else none
             row = {"backup_wells": wells, "second_pump_life_share": share,
@@ -163,6 +197,23 @@ def backup_pumps():
     write("backup_pumps.csv", rows)
 
 
+def perfect_warnings():
+    """Do backup pumps on 47 wells beat every perfect warning system?"""
+    b, rows = base(), []
+    backup = costs(run_all([(replace(b, backup_wells=47), "reactive")], REPS)[0])
+    for first in (True, False):
+        for days in (30, 60, 90, 120, 180):
+            c = replace(b, recall=1, false_alarms_per_year=0, warning_spread=0,
+                        alarm_horizon=days, drilling_first=first)
+            wait, act = run_all([(c, "reactive"), (c, "alarm")], REPS)
+            m, ci = mean_ci(costs(wait) - costs(act))
+            d, dci = mean_ci(costs(act) - backup)
+            rows.append({"served_first": "drilling" if first else "warned wells", "warning_days": days,
+                         "perfect_warnings_save": round(m, 1), "ci95": round(ci, 1),
+                         "backup_saves_more_by": round(d, 1), "more_ci95": round(dci, 1)})
+    write("perfect_warnings.csv", rows)
+
+
 def sensitivity():
     b, x = base(), ClockInputs.from_yaml()
     varied = pump_lives(replace(x, wear_spread=1.0, insulation_spread=1.0), 5000)["life"]
@@ -178,12 +229,18 @@ def sensitivity():
         "1 new well a year": {"drill_wells_per_year": 1},
         "half of late oil is recovered": {"lost_oil_share": 0.5},
         "oil at USD 50": {"oil_price": 50}, "oil at USD 90": {"oil_price": 90},
-        "pumps last 2.5 years": {"life": 2.5}, "pumps last 5 years": {"life": 5},
+        "pumps last 2.5 years": {"life": 2.5}, "pumps last 3 years": {"life": 3},
+        "pumps last 4 years": {"life": 4}, "pumps last 5 years": {"life": 5},
         "pumps differ more": {"life_table": varied},
+        "pump lives with Weibull shape 1.7": {"life_table": (), "life_shape": 1.7},
+        "workovers take 13 to 27 days": {"workover_days": (13, 27)},
         "workovers take twice as long": {"workover_days": (14, 30)},
+        "warned wells go before drilling": {"drilling_first": False},
+        "warnings never run out": {"warning_expiry": 0},
+        "warning times are exact": {"warning_spread": 0, "warning_expiry": 1},
     }
     cfgs, labels = [], []
-    for f in (0.1, 0.2):
+    for f in (0.1, 0.3):
         for name, change in changes.items():
             change = dict(change)
             c = replace(b, false_alarms_per_year=f)
@@ -199,7 +256,7 @@ def sensitivity():
 def break_even():
     """False alarm rate at which acting on every warning stops paying:
     formula against simulation. The formula ignores the queue."""
-    grid, rows = np.arange(0, 0.31, 0.025), []
+    grid, rows = np.arange(0, 0.61, 0.05), []
     for kind in ("clocks", "random"):
         for wells in (0, 1, 2):
             c = replace(base(), drill_wells_per_year=wells)
@@ -224,17 +281,40 @@ def break_even():
             rng = np.random.default_rng(0)
             boot = [crossing(saves[:, rng.integers(REPS, size=REPS)].mean(axis=1)) for _ in range(1000)]
             beyond = np.mean(np.isnan(boot)) > 0.025      # still pays at the end of the grid
+            low, high = np.percentile(np.nan_to_num(boot, nan=np.inf), (2.5, 97.5), method="lower")
             rows.append({"failures": kind, "new_wells_per_year": wells,
                          "usual_wait_days": round(c.expected_wait, 1),
                          "formula_false_alarms": round(formula, 3),
                          "simulated_false_alarms": f"about {grid[-1]:g} or more" if beyond
                          else round(crossing(saves.mean(axis=1)), 3),
-                         "low95": "" if beyond else round(np.percentile(boot, 2.5), 3),
-                         "high95": "" if beyond else round(np.percentile(boot, 97.5), 3)})
+                         "low95": "" if beyond else round(low, 3),
+                         "high95": "" if beyond else round(high, 3)})
     write("break_even.csv", rows)
 
 
-PARTS = (decision_map, false_alarm_or_busy_rig, waiting_time, backup_pumps, sensitivity, break_even)
+def run_length():
+    """Is a saving on an overloaded rig a steady yearly amount, or does it
+    depend on how long we simulate?"""
+    b, rows = base(), []
+    for kind in ("clocks", "random"):
+        for first in (True, False):
+            for f in (0.2, 0.3, 0.5):
+                row = {"failures": kind, "served_first": "drilling" if first else "warned wells",
+                       "false_alarms_per_pump_year": f}
+                for years in (5, 9, 18):
+                    c = replace(b, drilling_first=first, false_alarms_per_year=f,
+                                horizon=(years + 1) * 365)
+                    c = c if kind == "clocks" else at_random(c)
+                    wait, act = run_all([(c, "reactive"), (c, "alarm")], REPS)
+                    m, ci = mean_ci((costs(wait) - costs(act)) / years)
+                    row[f"saves_per_year_{years}y"], row[f"ci95_{years}y"] = round(m, 1), round(ci, 1)
+                row["rig_use_act"] = round(np.mean([r.rig_utilization for r in act]), 3)
+                rows.append(row)
+    write("run_length.csv", rows)
+
+
+PARTS = (decision_map, selectivity_scale, rig_rules, perfect_warnings, false_alarm_or_busy_rig,
+         waiting_time, backup_pumps, sensitivity, break_even, run_length)
 
 if __name__ == "__main__":
     for part in PARTS:

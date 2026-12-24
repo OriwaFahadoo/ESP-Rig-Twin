@@ -1,0 +1,65 @@
+failures,false_alarms_per_pump_year,warning_times,served_first,warnings_run_out,wait_cost_musd,act_saves_musd,act_ci95,selective_saves_musd,selective_ci95,rig_use_wait,rig_use_act,rig_use_selective,usual_wait_days,cheapest,verdict
+clocks,0.1,uneven,drilling,yes,1702.8,369.3,17.9,369.3,17.8,0.815,0.887,0.887,57.6,act on every warning,act on every warning = selective
+clocks,0.1,uneven,drilling,no,1702.8,338.9,20.1,338.7,20.1,0.815,0.918,0.918,57.6,act on every warning,act on every warning = selective
+clocks,0.1,uneven,warned wells,yes,1702.8,338.9,18.5,343.0,18.6,0.815,0.907,0.907,57.6,selective,act on every warning = selective
+clocks,0.1,uneven,warned wells,no,1702.8,264.4,25.8,267.7,24.6,0.815,0.927,0.927,57.6,selective,act on every warning = selective
+clocks,0.1,exact,drilling,yes,1702.8,402.7,17.2,402.1,17.1,0.815,0.869,0.87,57.6,act on every warning,act on every warning = selective
+clocks,0.1,exact,drilling,no,1702.8,343.1,20.2,342.6,20.2,0.815,0.919,0.919,57.6,act on every warning,act on every warning = selective
+clocks,0.1,exact,warned wells,yes,1702.8,400.1,17.2,400.5,17.5,0.815,0.884,0.884,57.6,selective,act on every warning = selective
+clocks,0.1,exact,warned wells,no,1702.8,268.8,24.5,273.5,24.1,0.815,0.927,0.926,57.6,selective,selective
+clocks,0.2,uneven,drilling,yes,1702.8,332.1,19.8,278.6,19.9,0.815,0.936,0.903,57.6,act on every warning,act on every warning
+clocks,0.2,uneven,drilling,no,1702.8,283.0,20.0,241.1,20.8,0.815,0.983,0.948,57.6,act on every warning,act on every warning
+clocks,0.2,uneven,warned wells,yes,1702.8,17.8,45.7,224.2,20.1,0.815,0.975,0.921,57.6,selective,selective
+clocks,0.2,uneven,warned wells,no,1702.8,-508.3,87.5,70.1,28.4,0.815,0.992,0.955,57.6,selective,selective
+clocks,0.2,exact,drilling,yes,1702.8,367.5,20.8,304.3,20.4,0.815,0.911,0.883,57.6,act on every warning,act on every warning
+clocks,0.2,exact,drilling,no,1702.8,284.8,21.4,238.4,19.7,0.815,0.983,0.948,57.6,act on every warning,act on every warning
+clocks,0.2,exact,warned wells,yes,1702.8,298.0,26.3,284.3,18.9,0.815,0.935,0.895,57.6,act on every warning,act on every warning = selective
+clocks,0.2,exact,warned wells,no,1702.8,-520.2,88.6,74.2,27.0,0.815,0.992,0.955,57.6,selective,selective
+clocks,0.3,uneven,drilling,yes,1702.8,300.8,21.0,74.9,13.1,0.815,0.965,0.845,57.6,act on every warning,act on every warning
+clocks,0.3,uneven,drilling,no,1702.8,294.2,21.3,57.9,15.6,0.815,0.999,0.867,57.6,act on every warning,act on every warning
+clocks,0.3,uneven,warned wells,yes,1702.8,-813.8,92.8,63.5,14.3,0.815,0.997,0.851,57.6,selective,selective
+clocks,0.3,uneven,warned wells,no,1702.8,-2036.2,120.4,25.4,16.0,0.815,1.0,0.869,57.6,selective,selective
+clocks,0.3,exact,drilling,yes,1702.8,331.5,20.5,74.2,12.9,0.815,0.938,0.838,57.6,act on every warning,act on every warning
+clocks,0.3,exact,drilling,no,1702.8,289.2,21.9,58.5,14.7,0.815,0.999,0.866,57.6,act on every warning,act on every warning
+clocks,0.3,exact,warned wells,yes,1702.8,87.2,40.2,74.7,14.1,0.815,0.974,0.842,57.6,act on every warning,act on every warning = selective
+clocks,0.3,exact,warned wells,no,1702.8,-2040.7,119.5,30.5,15.6,0.815,1.0,0.869,57.6,selective,selective
+clocks,0.5,uneven,drilling,yes,1702.8,247.1,20.7,0.0,0.0,0.815,0.994,0.815,57.6,act on every warning,act on every warning
+clocks,0.5,uneven,drilling,no,1702.8,363.5,23.1,0.0,0.0,0.815,1.0,0.815,57.6,act on every warning,act on every warning
+clocks,0.5,uneven,warned wells,yes,1702.8,-2944.0,114.9,0.0,0.0,0.815,1.0,0.815,57.6,wait,wait
+clocks,0.5,uneven,warned wells,no,1702.8,-4310.9,72.2,0.0,0.0,0.815,1.0,0.815,57.6,wait,wait
+clocks,0.5,exact,drilling,yes,1702.8,284.3,22.9,0.0,0.0,0.815,0.974,0.815,57.6,act on every warning,act on every warning
+clocks,0.5,exact,drilling,no,1702.8,362.6,23.1,0.0,0.0,0.815,1.0,0.815,57.6,act on every warning,act on every warning
+clocks,0.5,exact,warned wells,yes,1702.8,-967.7,100.3,0.0,0.0,0.815,0.999,0.815,57.6,wait,wait
+clocks,0.5,exact,warned wells,no,1702.8,-4305.8,70.7,0.0,0.0,0.815,1.0,0.815,57.6,wait,wait
+random,0.1,uneven,drilling,yes,1668.2,225.5,25.0,225.6,25.0,0.806,0.903,0.903,54.9,selective,act on every warning = selective
+random,0.1,uneven,drilling,no,1668.2,88.5,25.8,87.4,26.0,0.806,0.951,0.951,54.9,act on every warning,act on every warning = selective
+random,0.1,uneven,warned wells,yes,1668.2,79.4,40.5,102.3,33.3,0.806,0.935,0.932,54.9,selective,selective
+random,0.1,uneven,warned wells,no,1668.2,-263.6,86.3,-189.8,62.0,0.806,0.961,0.96,54.9,wait,wait
+random,0.1,exact,drilling,yes,1668.2,279.5,23.9,277.7,23.4,0.806,0.883,0.883,54.9,act on every warning,act on every warning = selective
+random,0.1,exact,drilling,no,1668.2,91.8,26.6,90.2,27.0,0.806,0.952,0.952,54.9,act on every warning,act on every warning = selective
+random,0.1,exact,warned wells,yes,1668.2,239.6,31.8,246.1,26.1,0.806,0.904,0.902,54.9,selective,act on every warning = selective
+random,0.1,exact,warned wells,no,1668.2,-247.0,85.3,-171.6,62.4,0.806,0.962,0.961,54.9,wait,wait
+random,0.2,uneven,drilling,yes,1668.2,114.1,26.8,79.5,28.2,0.806,0.955,0.916,54.9,act on every warning,act on every warning
+random,0.2,uneven,drilling,no,1668.2,-27.7,30.0,-73.1,29.0,0.806,0.996,0.971,54.9,wait,wait = act on every warning
+random,0.2,uneven,warned wells,yes,1668.2,-809.8,114.7,-36.5,32.8,0.806,0.992,0.938,54.9,wait,wait
+random,0.2,uneven,warned wells,no,1668.2,-2095.4,141.1,-370.3,45.3,0.806,0.997,0.973,54.9,wait,wait
+random,0.2,exact,drilling,yes,1668.2,185.5,26.2,123.8,26.7,0.806,0.928,0.896,54.9,act on every warning,act on every warning
+random,0.2,exact,drilling,no,1668.2,-28.7,28.8,-76.5,29.5,0.806,0.995,0.969,54.9,wait,wait = act on every warning
+random,0.2,exact,warned wells,yes,1668.2,-47.9,51.5,70.9,28.5,0.806,0.962,0.911,54.9,selective,selective
+random,0.2,exact,warned wells,no,1668.2,-2078.8,141.7,-367.7,48.4,0.806,0.997,0.973,54.9,wait,wait
+random,0.3,uneven,drilling,yes,1668.2,26.2,30.2,1.2,12.2,0.806,0.979,0.821,54.9,act on every warning,wait = act on every warning = selective
+random,0.3,uneven,drilling,no,1668.2,-16.5,33.8,-17.5,12.7,0.806,0.999,0.831,54.9,wait,wait = act on every warning
+random,0.3,uneven,warned wells,yes,1668.2,-2030.0,134.3,-1.1,13.1,0.806,0.999,0.824,54.9,wait,wait = selective
+random,0.3,uneven,warned wells,no,1668.2,-3812.9,123.8,-25.5,16.1,0.806,0.999,0.832,54.9,wait,wait
+random,0.3,exact,drilling,yes,1668.2,106.8,27.4,8.1,12.2,0.806,0.958,0.818,54.9,act on every warning,act on every warning
+random,0.3,exact,drilling,no,1668.2,-31.3,33.7,-17.2,12.3,0.806,0.999,0.831,54.9,wait,wait = act on every warning
+random,0.3,exact,warned wells,yes,1668.2,-602.5,100.8,9.5,12.2,0.806,0.99,0.818,54.9,selective,wait = selective
+random,0.3,exact,warned wells,no,1668.2,-3799.9,124.2,-24.0,15.2,0.806,0.999,0.832,54.9,wait,wait
+random,0.5,uneven,drilling,yes,1668.2,-9.2,32.8,0.0,0.0,0.806,0.997,0.806,54.9,wait,wait = act on every warning
+random,0.5,uneven,drilling,no,1668.2,16.4,32.4,0.0,0.0,0.806,1.0,0.806,54.9,act on every warning,wait = act on every warning
+random,0.5,uneven,warned wells,yes,1668.2,-3904.3,107.6,0.0,0.0,0.806,1.0,0.806,54.9,wait,wait
+random,0.5,uneven,warned wells,no,1668.2,-4849.9,52.4,0.0,0.0,0.806,1.0,0.806,54.9,wait,wait
+random,0.5,exact,drilling,yes,1668.2,48.4,33.6,0.0,0.0,0.806,0.984,0.806,54.9,act on every warning,act on every warning
+random,0.5,exact,drilling,no,1668.2,9.5,33.4,0.0,0.0,0.806,1.0,0.806,54.9,act on every warning,wait = act on every warning
+random,0.5,exact,warned wells,yes,1668.2,-2094.4,134.8,0.0,0.0,0.806,1.0,0.806,54.9,wait,wait
+random,0.5,exact,warned wells,no,1668.2,-4848.2,53.2,0.0,0.0,0.806,1.0,0.806,54.9,wait,wait

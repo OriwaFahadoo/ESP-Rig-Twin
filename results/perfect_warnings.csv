@@ -1,0 +1,11 @@
+served_first,warning_days,perfect_warnings_save,ci95,backup_saves_more_by,more_ci95
+drilling,30,488.9,16.8,489.1,24.2
+drilling,60,723.1,17.1,254.8,22.7
+drilling,90,869.7,17.6,108.3,18.9
+drilling,120,919.3,19.9,58.7,15.6
+drilling,180,915.7,21.8,62.3,12.8
+warned wells,30,488.9,16.8,489.1,24.2
+warned wells,60,791.4,18.2,186.6,19.6
+warned wells,90,888.7,19.0,89.3,15.8
+warned wells,120,877.6,18.9,100.4,15.9
+warned wells,180,817.9,19.0,160.1,16.7

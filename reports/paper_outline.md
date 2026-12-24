@@ -12,7 +12,7 @@
 | 3.3 Rig simulation | Queue, three rules, cost including drilling delay | CS |
 | 3.4 Experiment | Tuning and testing on different random numbers | CS |
 | 4. Data | Parameter table with sources and assumptions | All |
-| 5. Results | Decision map, break-even formula, backup pumps, sensitivity | CS |
+| 5. Results | Order of work, decision map, break-even formula, backup pumps, sensitivity | CS |
 | 5.x Checks | Queueing theory, extreme cases, gap to the published wait, run life | All |
 | 6. Conclusion | When to act, when to be selective, when to wait | All |
 
@@ -20,12 +20,14 @@
 1. System diagram
 2. Decision map (main result)
 3. Where electrical and mechanical failures sit on the map
-4. Break-even formula against the simulation
-5. How the rig spends its time under each rule
+4. How the order of work changes the value of a warning
+5. Break-even formula against the simulation
+6. How the rig spends its time under each rule
 
 ## Questions to prepare for
 Short answers are in [`docs/judge_questions.md`](../docs/judge_questions.md).
 
+- Why does the rig answer a warning that is months old, or before drilling?
 - Your inputs are assumed, so why should an operator believe the map?
 - The Qatar field already uses backup pumps. Why not just do that?
 - Your model gives a shorter wait than the published case. Why?

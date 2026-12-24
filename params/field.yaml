@@ -13,8 +13,8 @@ field:
   oil_rate_bbl_per_day: {range: [1000, 3000], status: assumed}
 
 pump:
-  mean_run_life_days:   {value: 1277.5, status: assumed, note: "3.5 years. Same as the average quoted for the ESP-RIFTS industry database in the summary of the 2013 SPE Gulf Coast ESP workshop (new technology breakout session). A second-hand figure, not offshore Gulf data"}
-  weibull_shape:        {value: 1.5, status: assumed, note: "above 1 means failures become more likely with age"}
+  mean_run_life_days:   {value: 1277.5, status: source, ref: "Kuramata 2009, doi 10.3720/japt.74.530", note: "3.5 years, the middle of '3 to 4 years' for the Mubarraz field, offshore Abu Dhabi. Only the abstract was read, and it does not say how the average was calculated. Tested at 2.5 to 5 years"}
+  weibull_shape:        {value: 1.5, status: assumed, note: "above 1 means failures become more likely with age. No published offshore value was found; see research/run_life_and_costs.md"}
 
 # Used by physics/clocks.py. Only the speed of each clock is fitted, to the
 # mean run life above and to the electrical share below.
@@ -36,7 +36,7 @@ rig:
 
 workover:
   cost_usd:             {range: [3000000, 5000000], status: source, ref: slb_qatar, note: "check whether this already includes rig days, to avoid counting them twice"}
-  duration_days:        {range: [7, 15], status: assumed}
+  duration_days:        {range: [7, 15], status: assumed, note: "may be short: 582 offshore jobs of all types in Brazil averaged 19.9 days, middle half 13 to 27, outliers removed (Santos et al. 2023, Table 7). Tested in the sensitivity runs"}
   prep_days:            {value: 30, levels: [0, 30, 60], status: assumed, note: "planning and parts before a pump job can start"}
 
 drilling:
@@ -71,4 +71,4 @@ simulation:
 
 # Used to check the model. Never use as an input.
 validation_targets:
-  wait_for_rig_days:    {value: 90, status: source, ref: slb_qatar, note: "about 3 months"}
+  wait_for_rig_days:    {value: 90, status: source, ref: slb_qatar, note: "about 3 months. The operator's estimate for wells without a backup pump, not a measured average"}

@@ -16,6 +16,8 @@ An offshore oil field has 50 wells with electric submersible pumps (ESPs) and **
 
 **What is new:** vendors sell failure prediction, and there is a large literature on rig scheduling. We have not found an open model that joins them for ESP wells sharing one rig. Say "we have not found", never "first" or "nobody has done".
 
+**What we found so far (assumed inputs):** what the rig does with a warning matters as much as how good the warning is. If drilling goes before warnings, acting on every warning is cheapest or tied in nearly every case. If warnings go first, false alarms can overload the rig. The first version said "never act at 0.2 false alarms or more". **That is withdrawn**, so do not repeat it without naming the order of work.
+
 **The question changed on 24 December 2026.** It used to ask only how accurate prediction must be. The code now answers the new question. `analysis/compare.py` keeps the old study for the record.
 
 ## Deadlines
@@ -40,6 +42,7 @@ What to build is in `docs/simulation_plan.md`. Who does it is in `docs/plan.md`.
 | Motor circuit and cable drop, `physics/motor.py` | **Built**, tested |
 | Policy comparison and accuracy sweep, `analysis/compare.py` | **Built**, answers the old question |
 | Cost of drilling delay, planning time, drilling campaigns | **Built**, tested |
+| Order of work (drilling or warnings first), warnings that run out, uneven warning times | **Built**, tested |
 | Selective rule: one scale, with a break-even point fixed in advance | **Built**, tested |
 | Electrical and mechanical failure clocks, `physics/clocks.py` | **Built**, tested. Mostly assumed inputs. |
 | Backup-pump scenario | **Built**, tested |
@@ -55,7 +58,7 @@ The failure clocks write `params/pump_lives.csv`, and the experiments read pump 
 pip install -r requirements.txt
 pytest                         # must pass before every push
 python -m physics.clocks        # rebuild params/pump_lives.csv
-python -m analysis.experiments # rebuild results/*.csv (about 6 minutes on 4 cores)
+python -m analysis.experiments # rebuild results/*.csv (about 11 minutes on 4 cores)
 python -m analysis.figures     # redraw the figures
 python -m analysis.compare     # the first study (about 15 seconds)
 bash research/download.sh      # fetch papers and datasheets to your computer
@@ -70,6 +73,7 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 | `results/` | Generated files. Never edit by hand. |
 | `docs/simulation_plan.md` | **What to build, in order, with checks and dates** |
 | `docs/results.md` | **Results, with figures** |
+| `docs/rig_rules.md` | How the rig treats warnings, and why |
 | `docs/judge_questions.md` | Likely questions, short answers and evidence |
 | `docs/failure_clocks.md` | How pump lives are made, and what is assumed |
 | `docs/plan.md` | Tasks by role |
@@ -102,19 +106,22 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 | Two failure clocks, electrical and mechanical | They set how risk rises with age and how early a warning can come |
 | The selective rule is one scale with its middle point fixed in advance | With free cutoffs it could copy the other two rules and never lose |
 | 30 days of planning before a pump job in the base case | A rig job is not ready the day a pump fails. The value is assumed, and it was set before seeing results. |
+| Drilling goes before warned wells, and a warning runs out after 1.5 times its stated time | Certain losses come before possible ones. Reasons, and what we knew when choosing, are in `docs/rig_rules.md`. The other settings are always reported beside it. |
 | Failure clocks run first and write a table. The rig model only reads it. | Every rule then sees identical pumps |
 | SimPy is the main model | It runs anywhere. Plant Simulation is an optional cross-check. |
 | One hypothetical field | The published case is motivation, not a field we claim to reproduce |
 
 ## Known problems
 
-1. **Most inputs are assumed.** Pump life, workover time and how much pumps differ from each other move the answer most.
-2. **The wait is still shorter than the published case.** The base case gives 56 days, against about 3 months. Planning time and drilling campaigns together give 88 days, but both values are assumed, so this is an explanation and not a validation.
-3. **Pump life needs a real source.** Whether offshore pumps wear out or fail at random is unproven, which is why the map has two panels.
-4. **The selective rule ignores failures that will arrive while the rig is busy**, so it loses to waiting in some cases.
+1. **Most inputs are assumed.** The order of work, planning time and workover time move the answer most.
+2. **The wait is still shorter than the published case.** The base case gives 56 days, against the operator's estimate of about 3 months for wells without a backup pump. Planning time and drilling campaigns together give 88 days, but both values are assumed, so this is an explanation and not a validation.
+3. **Pump life rests on one abstract.** Kuramata 2009 gives 3 to 4 years for a field offshore Abu Dhabi, without saying how it was calculated. Whether offshore pumps wear out or fail at random is unproven, which is why the map has two panels.
+4. **The selective rule is too careful in the base case.** It ignores that false warnings can run out and that old pumps have less life left. It also ignores failures that will arrive while the rig is busy, so it can lose to waiting when warnings go before drilling.
 5. **The extra price of a backup pump is unknown.** We report the price at which it stops paying.
 6. **Deferred oil is counted as lost.** Some would be produced later.
-7. **The scaled motor is an approximation.** It keeps the per-unit circuit of a much larger motor, so its losses are probably too low.
+7. **Cancelled planning is free in the model.** This favours acting, most of all for short warnings.
+8. **Workovers may take longer than assumed.** Offshore jobs in Brazil averaged about 20 days (Santos et al. 2023, all job types). With that, one rig is full even without warnings.
+9. **The scaled motor is an approximation.** It keeps the per-unit circuit of a much larger motor, so its losses are probably too low.
 
 ## Facts to get right
 
@@ -125,6 +132,7 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 
 ## Log
 
+- **24 Dec 2026, night:** An independent check showed that the first main result came from two rules in the code. Both are now settings, all experiments were rerun, and the main message changed. Added published pump life, workover times and 27 checked references.
 - **24 Dec 2026, evening:** Built steps 1 to 7 of the simulation plan. The share of failures caught is now 60%. Added results and judge questions.
 - **24 Dec 2026:** Question changed to when a warning is worth moving the rig. Documents updated, code not yet. Added `docs/simulation_plan.md`.
 - **24 Dec 2026:** First field model, physics functions, tests, research library and physics reference.

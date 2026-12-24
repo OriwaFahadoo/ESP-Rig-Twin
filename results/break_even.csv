@@ -1,7 +1,7 @@
 failures,new_wells_per_year,usual_wait_days,formula_false_alarms,simulated_false_alarms,low95,high95
-clocks,0,41.1,0.172,about 0.3 or more,,
-clocks,1,49.5,0.209,0.243,0.235,0.252
-clocks,2,57.6,0.244,0.149,0.143,0.155
-random,0,39.3,0.164,0.14,0.13,0.151
-random,1,47.0,0.198,0.117,0.109,0.127
-random,2,54.9,0.232,0.077,0.069,0.083
+clocks,0,41.1,0.172,0.363,0.342,0.385
+clocks,1,49.5,0.209,about 0.6 or more,,
+clocks,2,57.6,0.244,about 0.6 or more,,
+random,0,39.3,0.164,0.154,0.144,0.165
+random,1,47.0,0.198,0.205,0.187,0.226
+random,2,54.9,0.232,0.393,0.296,0.595

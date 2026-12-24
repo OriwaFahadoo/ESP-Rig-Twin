@@ -132,7 +132,7 @@ This is about 40,000 runs. The current model takes about 0.03 seconds a run (570
 | Same seed gives the same result | Repeatable | Built |
 | No warnings: `alarm` equals `reactive` | Rules are consistent | Built |
 | No failures, no drilling, useless warnings | Extremes behave sensibly | To do |
-| Rig wait against the published 3 months | Closeness to the real case | **Gap: the model gives about 27 days** |
+| Rig wait against the published 3 months | Closeness to the real case | **Gap: the first model gave about 26 days** |
 | Pump life against published data | Closeness to real pumps | To do. We have no offshore Gulf source. |
 
 Do not tune the model until it gives 90 days and then call that validation. Report the gap, and say which missing causes could explain it: long drilling campaigns, waiting for parts, permits.
