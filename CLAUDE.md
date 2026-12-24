@@ -16,7 +16,7 @@ An offshore oil field has 50 wells with electric submersible pumps (ESPs) and **
 
 **What is new:** vendors sell failure prediction, and there is a large literature on rig scheduling. We have not found an open model that joins them for ESP wells sharing one rig. Say "we have not found", never "first" or "nobody has done".
 
-**What we found so far (assumed inputs):** what the rig does with a warning matters as much as how good the warning is. If drilling goes before warnings, acting on every warning is cheapest or tied in nearly every case. If warnings go first, false alarms can overload the rig. The first version said "never act at 0.2 false alarms or more". **That is withdrawn**, so do not repeat it without naming the order of work.
+**What we found so far (assumed inputs):** what the rig does with a warning can matter as much as how good the warning is. If drilling goes before warnings, acting on every warning is cheapest or tied everywhere on the map. **This holds for 30 days of planning and 2 new wells a year.** With less of either, waiting can be cheaper, mostly with random failures and many false alarms. If warnings go first, false alarms can overload the rig. The first version said "never act at 0.2 false alarms or more". **That is withdrawn**, so do not repeat it without naming the order of work.
 
 **The question changed on 24 December 2026.** It used to ask only how accurate prediction must be. The code now answers the new question. `analysis/compare.py` keeps the old study for the record.
 
@@ -58,7 +58,7 @@ The failure clocks write `params/pump_lives.csv`, and the experiments read pump 
 pip install -r requirements.txt
 pytest                         # must pass before every push
 python -m physics.clocks        # rebuild params/pump_lives.csv
-python -m analysis.experiments # rebuild results/*.csv (about 11 minutes on 4 cores)
+python -m analysis.experiments # rebuild results/*.csv (about 13 minutes on 4 cores)
 python -m analysis.figures     # redraw the figures
 python -m analysis.compare     # the first study (about 15 seconds)
 bash research/download.sh      # fetch papers and datasheets to your computer
@@ -119,7 +119,7 @@ bash research/download.sh      # fetch papers and datasheets to your computer
 4. **The selective rule is too careful in the base case.** It ignores that false warnings can run out and that old pumps have less life left. It also ignores failures that will arrive while the rig is busy, so it can lose to waiting when warnings go before drilling.
 5. **The extra price of a backup pump is unknown.** We report the price at which it stops paying.
 6. **Deferred oil is counted as lost.** Some would be produced later.
-7. **Cancelled planning is free in the model.** This favours acting, most of all for short warnings.
+7. **Cancelled planning is free in the model.** This favours acting, most of all for short warnings and many false alarms. Section 2 of `docs/results.md` gives the cost at which acting stops paying.
 8. **Workovers may take longer than assumed.** Offshore jobs in Brazil averaged about 20 days (Santos et al. 2023, all job types). With that, one rig is full even without warnings.
 9. **The scaled motor is an approximation.** It keeps the per-unit circuit of a much larger motor, so its losses are probably too low.
 

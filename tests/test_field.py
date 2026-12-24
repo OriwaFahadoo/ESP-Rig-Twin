@@ -134,6 +134,12 @@ def test_warnings_that_run_out_waste_fewer_pumps():
     assert 0 < drop < keep
 
 
+def test_cancelled_plans_are_counted_only_when_warnings_run_out():
+    cfg = replace(CFG, false_alarms_per_year=0.2)
+    assert sum(r.cancelled_plans for r in jobs(cfg)) > 0
+    assert sum(r.cancelled_plans for r in jobs(replace(cfg, warning_expiry=0))) == 0
+
+
 def test_a_very_late_expiry_is_the_same_as_none():
     cfg = replace(CFG, false_alarms_per_year=0.2)
     assert simulate(replace(cfg, warning_expiry=1e6), "alarm") == simulate(replace(cfg, warning_expiry=0), "alarm")

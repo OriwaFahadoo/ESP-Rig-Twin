@@ -1,7 +1,7 @@
 """All experiments of the study. Run from the repository root:
 
     python -m physics.clocks         # writes params/pump_lives.csv
-    python -m analysis.experiments   # writes results/*.csv, about 10 minutes on 4 cores
+    python -m analysis.experiments   # writes results/*.csv, about 13 minutes on 4 cores
     python -m analysis.figures       # draws results/*.png
 
 Every comparison uses the same pumps for every rule and gives a 95% confidence
@@ -224,9 +224,10 @@ def sensitivity():
         "late new well costs half": {"new_well_rate": 1000},
         "late new well costs double": {"new_well_rate": 4000},
         "no cost for drilling delay": {"cost_drilling_delay": False},
-        "planning takes 0 days": {"prep_days": 0}, "planning takes 60 days": {"prep_days": 60},
+        "planning takes 0 days": {"prep_days": 0}, "planning takes 15 days": {"prep_days": 15},
+        "planning takes 60 days": {"prep_days": 60},
         "new wells drilled 4 at a time": {"drill_campaign_wells": 4},
-        "1 new well a year": {"drill_wells_per_year": 1},
+        "no new wells": {"drill_wells_per_year": 0}, "1 new well a year": {"drill_wells_per_year": 1},
         "half of late oil is recovered": {"lost_oil_share": 0.5},
         "oil at USD 50": {"oil_price": 50}, "oil at USD 90": {"oil_price": 90},
         "pumps last 2.5 years": {"life": 2.5}, "pumps last 3 years": {"life": 3},
@@ -240,16 +241,20 @@ def sensitivity():
         "warning times are exact": {"warning_spread": 0, "warning_expiry": 1},
     }
     cfgs, labels = [], []
-    for f in (0.1, 0.3):
-        for name, change in changes.items():
-            change = dict(change)
-            c = replace(b, false_alarms_per_year=f)
-            if "life" in change:
-                mean = change.pop("life") * 365
-                c = replace(c, life_mean=mean,
-                            life_table=tuple(v * mean / b.life_mean for v in b.life_table))
-            cfgs.append(replace(c, **change))
-            labels.append({"change": name, "false_alarms_per_pump_year": f})
+    for kind in ("clocks", "random"):
+        for f in (0.1, 0.3):
+            for name, change in changes.items():
+                change = dict(change)
+                if kind == "random" and ("life_table" in change or "life_shape" in change):
+                    continue        # these change the shape, which is fixed here
+                c = replace(b, false_alarms_per_year=f)
+                if "life" in change:
+                    mean = change.pop("life") * 365
+                    c = replace(c, life_mean=mean,
+                                life_table=tuple(v * mean / b.life_mean for v in b.life_table))
+                c = replace(c, **change)
+                cfgs.append(c if kind == "clocks" else at_random(c))
+                labels.append({"failures": kind, "change": name, "false_alarms_per_pump_year": f})
     write("sensitivity.csv", three_rules(cfgs, labels))
 
 
@@ -313,8 +318,22 @@ def run_length():
     write("run_length.csv", rows)
 
 
+def cancelled_plans():
+    """Planning that is cancelled is free in the model. What could each
+    cancelled plan cost before acting on every warning stops paying?"""
+    cfgs, labels = map_cases()
+    res, rows = run_all([(c, p) for c in cfgs for p in ("reactive", "alarm")], REPS), []
+    for i, label in enumerate(labels):
+        wait, act = res[2 * i], res[2 * i + 1]
+        m, ci = mean_ci(costs(wait) - costs(act))
+        n = np.mean([r.cancelled_plans for r in act])
+        rows.append(dict(label, act_saves_musd=round(m, 1), ci95=round(ci, 1), cancelled=round(n, 1),
+                         break_even_cost_musd_each=round(m / n, 2) if m > ci and n > 0 else ""))
+    write("cancelled_plans.csv", rows)
+
+
 PARTS = (decision_map, selectivity_scale, rig_rules, perfect_warnings, false_alarm_or_busy_rig,
-         waiting_time, backup_pumps, sensitivity, break_even, run_length)
+         waiting_time, backup_pumps, sensitivity, break_even, run_length, cancelled_plans)
 
 if __name__ == "__main__":
     for part in PARTS:

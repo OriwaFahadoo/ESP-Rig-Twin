@@ -18,8 +18,8 @@ Commercial tools can predict pump failures. Acting on a warning has a price: a f
 
 With these assumed inputs:
 
-- **What the rig does with a warning matters as much as how good the warning is.**
-- If waiting new wells go before warned wells, acting on every warning is cheapest or tied in nearly every case, even with many false alarms.
+- **What the rig does with a warning can matter as much as how good the warning is.**
+- If waiting new wells go before warned wells, acting on every warning is cheapest or tied everywhere on the map. This needs 30 days of planning per job and two new wells a year. With less of either, waiting is cheaper in some cases, mostly when pumps fail at random and false alarms are common.
 - If warned wells go first, 0.2 or more false alarms per pump per year overload the rig when warnings come 60 days ahead or more. Being selective or waiting is then cheaper.
 - Backup pumps on most wells help more than even perfect warnings, before the extra price of the backup.
 
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 
 pytest                           # run the tests
 python -m physics.clocks         # recreate the pump lives
-python -m analysis.experiments   # recreate the results (about 11 minutes on 4 cores)
+python -m analysis.experiments   # recreate the results (about 13 minutes on 4 cores)
 python -m analysis.figures       # redraw the figures
 ```
 
@@ -120,7 +120,7 @@ The failure clocks in `physics/clocks.py` give the pump lives that `simpy_model/
 
 - **Done:** the rig wait matches queueing theory in a simplified case. This checks the code, not reality.
 - **Done:** extreme cases, such as no failures, perfect warnings and useless warnings.
-- **Planned:** compare pump lives with published field data.
+- **Planned:** compare pump lives with other published field data. The average life is fitted to a published 3 to 4 years, so matching that figure is not an independent check.
 - **Known gap:** the operator in the Qatar case estimated a wait of about three months, and the base case gives 56 days. [Results](docs/results.md) explain the likely causes.
 
 ## Limitations
@@ -133,7 +133,7 @@ The failure clocks in `physics/clocks.py` give the pump lives that `simpy_model/
 
 ## Team
 
-Electrical engineering, computer science and mechanical engineering students at Qatar University. The project is being prepared for the IEOM Gulf Student Simulation Competition 2027 in Doha.
+Electrical and mechanical engineering students at Qatar University. The project is being prepared for the IEOM Gulf Student Simulation Competition 2027 in Doha.
 
 This is an independent student project. It is not affiliated with or endorsed by Siemens, SLB or any oil and gas operator.
 

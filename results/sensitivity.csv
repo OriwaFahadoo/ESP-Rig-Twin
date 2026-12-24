@@ -1,49 +1,101 @@
-change,false_alarms_per_pump_year,wait_cost_musd,act_saves_musd,act_ci95,selective_saves_musd,selective_ci95,rig_use_wait,rig_use_act,rig_use_selective,usual_wait_days,cheapest,verdict
-base case,0.1,1702.8,369.3,17.9,369.3,17.8,0.815,0.887,0.887,57.6,act on every warning,act on every warning = selective
-failures caught 40%,0.1,1702.8,250.7,17.5,242.4,18.4,0.815,0.882,0.878,57.6,act on every warning,act on every warning
-failures caught 80%,0.1,1702.8,486.8,18.7,486.8,18.7,0.815,0.891,0.891,57.6,act on every warning,act on every warning
-late new well costs half,0.1,1675.3,360.5,16.8,360.5,16.8,0.815,0.887,0.887,57.6,act on every warning,act on every warning
-late new well costs double,0.1,1757.8,387.1,20.5,388.3,20.8,0.815,0.887,0.886,57.6,selective,act on every warning = selective
-no cost for drilling delay,0.1,1647.8,351.6,16.0,351.5,16.0,0.815,0.887,0.887,57.6,act on every warning,act on every warning = selective
-planning takes 0 days,0.1,1215.9,117.4,17.5,104.7,15.1,0.826,0.909,0.877,27.2,act on every warning,act on every warning
-planning takes 60 days,0.1,2166.2,537.6,20.6,537.6,20.6,0.806,0.856,0.856,86.2,act on every warning,act on every warning
-new wells drilled 4 at a time,0.1,2189.9,426.4,34.8,426.4,34.8,0.762,0.83,0.83,90.6,act on every warning,act on every warning = selective
-1 new well a year,0.1,1537.1,333.8,16.9,334.5,16.9,0.673,0.768,0.768,49.5,selective,act on every warning = selective
-half of late oil is recovered,0.1,1097.3,151.0,9.9,136.3,9.8,0.815,0.887,0.871,57.6,act on every warning,act on every warning
-oil at USD 50,0.1,1356.8,244.6,13.2,245.1,13.5,0.815,0.887,0.886,57.6,selective,act on every warning = selective
-oil at USD 90,0.1,2048.8,494.1,22.5,494.1,22.5,0.815,0.887,0.887,57.6,act on every warning,act on every warning
-pumps last 2.5 years,0.1,3037.0,389.3,31.2,386.5,31.5,0.983,0.994,0.994,72.4,act on every warning,act on every warning
-pumps last 3 years,0.1,2103.1,437.1,24.7,436.9,24.7,0.894,0.944,0.944,62.1,act on every warning,act on every warning = selective
-pumps last 4 years,0.1,1450.8,315.3,17.6,314.6,17.7,0.755,0.836,0.837,54.3,act on every warning,act on every warning = selective
-pumps last 5 years,0.1,1118.4,223.3,15.8,208.7,15.9,0.666,0.761,0.749,49.5,act on every warning,act on every warning
-pumps differ more,0.1,1731.1,273.5,26.5,274.0,26.7,0.82,0.909,0.909,57.3,selective,act on every warning = selective
-pump lives with Weibull shape 1.7,0.1,1683.0,333.8,21.9,334.1,22.0,0.81,0.888,0.888,55.2,selective,act on every warning = selective
-workovers take 13 to 27 days,0.1,4580.9,251.4,37.4,215.8,37.0,0.998,1.0,1.0,102.8,act on every warning,act on every warning
-workovers take twice as long,0.1,5725.1,198.1,34.3,169.4,32.5,1.0,1.0,1.0,122.6,act on every warning,act on every warning
-warned wells go before drilling,0.1,1702.8,338.9,18.5,343.0,18.6,0.815,0.907,0.907,57.6,selective,act on every warning = selective
-warnings never run out,0.1,1702.8,338.9,20.1,338.7,20.1,0.815,0.918,0.918,57.6,act on every warning,act on every warning = selective
-warning times are exact,0.1,1702.8,402.7,17.2,402.1,17.1,0.815,0.869,0.87,57.6,act on every warning,act on every warning = selective
-base case,0.3,1702.8,300.8,21.0,74.9,13.1,0.815,0.965,0.845,57.6,act on every warning,act on every warning
-failures caught 40%,0.3,1702.8,189.4,20.2,0.0,0.0,0.815,0.963,0.815,57.6,act on every warning,act on every warning
-failures caught 80%,0.3,1702.8,384.3,19.9,285.4,19.9,0.815,0.969,0.921,57.6,act on every warning,act on every warning
-late new well costs half,0.3,1675.3,295.8,19.7,73.6,12.9,0.815,0.965,0.845,57.6,act on every warning,act on every warning
-late new well costs double,0.3,1757.8,310.8,24.0,77.4,14.2,0.815,0.965,0.845,57.6,act on every warning,act on every warning
-no cost for drilling delay,0.3,1647.8,290.8,18.8,72.3,12.9,0.815,0.965,0.845,57.6,act on every warning,act on every warning
-planning takes 0 days,0.3,1215.9,-25.9,19.2,0.0,0.0,0.826,0.987,0.826,27.2,wait,wait
-planning takes 60 days,0.3,2166.2,515.9,24.0,167.0,18.2,0.806,0.925,0.838,86.2,act on every warning,act on every warning
-new wells drilled 4 at a time,0.3,2189.9,417.6,43.4,152.7,30.9,0.762,0.93,0.807,90.6,act on every warning,act on every warning
-1 new well a year,0.3,1537.1,180.8,18.7,0.0,0.0,0.673,0.91,0.673,49.5,act on every warning,act on every warning
-half of late oil is recovered,0.3,1097.3,79.4,12.3,0.0,0.0,0.815,0.965,0.815,57.6,act on every warning,act on every warning
-oil at USD 50,0.3,1356.8,174.3,16.0,0.0,0.0,0.815,0.965,0.815,57.6,act on every warning,act on every warning
-oil at USD 90,0.3,2048.8,427.3,26.0,252.4,24.7,0.815,0.965,0.893,57.6,act on every warning,act on every warning
-pumps last 2.5 years,0.3,3037.0,376.2,30.3,240.5,35.3,0.983,0.999,0.997,72.4,act on every warning,act on every warning
-pumps last 3 years,0.3,2103.1,381.8,26.5,233.9,23.2,0.894,0.984,0.948,62.1,act on every warning,act on every warning
-pumps last 4 years,0.3,1450.8,206.4,18.8,0.0,0.0,0.755,0.946,0.755,54.3,act on every warning,act on every warning
-pumps last 5 years,0.3,1118.4,62.0,17.7,0.0,0.0,0.666,0.91,0.666,49.5,act on every warning,act on every warning
-pumps differ more,0.3,1731.1,126.3,30.9,16.2,13.8,0.82,0.98,0.858,57.3,act on every warning,act on every warning
-pump lives with Weibull shape 1.7,0.3,1683.0,228.7,23.4,28.5,10.5,0.81,0.969,0.825,55.2,act on every warning,act on every warning
-workovers take 13 to 27 days,0.3,4580.9,238.7,40.6,0.0,0.0,0.998,1.0,0.998,102.8,act on every warning,act on every warning
-workovers take twice as long,0.3,5725.1,176.5,41.5,0.0,0.0,1.0,1.0,1.0,122.6,act on every warning,act on every warning
-warned wells go before drilling,0.3,1702.8,-813.8,92.8,63.5,14.3,0.815,0.997,0.851,57.6,selective,selective
-warnings never run out,0.3,1702.8,294.2,21.3,57.9,15.6,0.815,0.999,0.867,57.6,act on every warning,act on every warning
-warning times are exact,0.3,1702.8,331.5,20.5,74.2,12.9,0.815,0.938,0.838,57.6,act on every warning,act on every warning
+failures,change,false_alarms_per_pump_year,wait_cost_musd,act_saves_musd,act_ci95,selective_saves_musd,selective_ci95,rig_use_wait,rig_use_act,rig_use_selective,usual_wait_days,cheapest,verdict
+clocks,base case,0.1,1702.8,369.3,17.9,369.3,17.8,0.815,0.887,0.887,57.6,act on every warning,act on every warning = selective
+clocks,failures caught 40%,0.1,1702.8,250.7,17.5,242.4,18.4,0.815,0.882,0.878,57.6,act on every warning,act on every warning
+clocks,failures caught 80%,0.1,1702.8,486.8,18.7,486.8,18.7,0.815,0.891,0.891,57.6,act on every warning,act on every warning
+clocks,late new well costs half,0.1,1675.3,360.5,16.8,360.5,16.8,0.815,0.887,0.887,57.6,act on every warning,act on every warning
+clocks,late new well costs double,0.1,1757.8,387.1,20.5,388.3,20.8,0.815,0.887,0.886,57.6,selective,act on every warning = selective
+clocks,no cost for drilling delay,0.1,1647.8,351.6,16.0,351.5,16.0,0.815,0.887,0.887,57.6,act on every warning,act on every warning = selective
+clocks,planning takes 0 days,0.1,1215.9,117.4,17.5,104.7,15.1,0.826,0.909,0.877,27.2,act on every warning,act on every warning
+clocks,planning takes 15 days,0.1,1460.9,250.9,17.2,252.0,17.2,0.821,0.9,0.9,42.7,selective,act on every warning = selective
+clocks,planning takes 60 days,0.1,2166.2,537.6,20.6,537.6,20.6,0.806,0.856,0.856,86.2,act on every warning,act on every warning
+clocks,new wells drilled 4 at a time,0.1,2189.9,426.4,34.8,426.4,34.8,0.762,0.83,0.83,90.6,act on every warning,act on every warning = selective
+clocks,no new wells,0.1,1393.4,274.7,13.8,272.8,14.0,0.53,0.646,0.645,41.1,act on every warning,act on every warning = selective
+clocks,1 new well a year,0.1,1537.1,333.8,16.9,334.5,16.9,0.673,0.768,0.768,49.5,selective,act on every warning = selective
+clocks,half of late oil is recovered,0.1,1097.3,151.0,9.9,136.3,9.8,0.815,0.887,0.871,57.6,act on every warning,act on every warning
+clocks,oil at USD 50,0.1,1356.8,244.6,13.2,245.1,13.5,0.815,0.887,0.886,57.6,selective,act on every warning = selective
+clocks,oil at USD 90,0.1,2048.8,494.1,22.5,494.1,22.5,0.815,0.887,0.887,57.6,act on every warning,act on every warning
+clocks,pumps last 2.5 years,0.1,3037.0,389.3,31.2,386.5,31.5,0.983,0.994,0.994,72.4,act on every warning,act on every warning
+clocks,pumps last 3 years,0.1,2103.1,437.1,24.7,436.9,24.7,0.894,0.944,0.944,62.1,act on every warning,act on every warning = selective
+clocks,pumps last 4 years,0.1,1450.8,315.3,17.6,314.6,17.7,0.755,0.836,0.837,54.3,act on every warning,act on every warning = selective
+clocks,pumps last 5 years,0.1,1118.4,223.3,15.8,208.7,15.9,0.666,0.761,0.749,49.5,act on every warning,act on every warning
+clocks,pumps differ more,0.1,1731.1,273.5,26.5,274.0,26.7,0.82,0.909,0.909,57.3,selective,act on every warning = selective
+clocks,pump lives with Weibull shape 1.7,0.1,1683.0,333.8,21.9,334.1,22.0,0.81,0.888,0.888,55.2,selective,act on every warning = selective
+clocks,workovers take 13 to 27 days,0.1,4580.9,251.4,37.4,215.8,37.0,0.998,1.0,1.0,102.8,act on every warning,act on every warning
+clocks,workovers take twice as long,0.1,5725.1,198.1,34.3,169.4,32.5,1.0,1.0,1.0,122.6,act on every warning,act on every warning
+clocks,warned wells go before drilling,0.1,1702.8,338.9,18.5,343.0,18.6,0.815,0.907,0.907,57.6,selective,act on every warning = selective
+clocks,warnings never run out,0.1,1702.8,338.9,20.1,338.7,20.1,0.815,0.918,0.918,57.6,act on every warning,act on every warning = selective
+clocks,warning times are exact,0.1,1702.8,402.7,17.2,402.1,17.1,0.815,0.869,0.87,57.6,act on every warning,act on every warning = selective
+clocks,base case,0.3,1702.8,300.8,21.0,74.9,13.1,0.815,0.965,0.845,57.6,act on every warning,act on every warning
+clocks,failures caught 40%,0.3,1702.8,189.4,20.2,0.0,0.0,0.815,0.963,0.815,57.6,act on every warning,act on every warning
+clocks,failures caught 80%,0.3,1702.8,384.3,19.9,285.4,19.9,0.815,0.969,0.921,57.6,act on every warning,act on every warning
+clocks,late new well costs half,0.3,1675.3,295.8,19.7,73.6,12.9,0.815,0.965,0.845,57.6,act on every warning,act on every warning
+clocks,late new well costs double,0.3,1757.8,310.8,24.0,77.4,14.2,0.815,0.965,0.845,57.6,act on every warning,act on every warning
+clocks,no cost for drilling delay,0.3,1647.8,290.8,18.8,72.3,12.9,0.815,0.965,0.845,57.6,act on every warning,act on every warning
+clocks,planning takes 0 days,0.3,1215.9,-25.9,19.2,0.0,0.0,0.826,0.987,0.826,27.2,wait,wait
+clocks,planning takes 15 days,0.3,1460.9,128.2,21.3,0.0,0.0,0.821,0.978,0.821,42.7,act on every warning,act on every warning
+clocks,planning takes 60 days,0.3,2166.2,515.9,24.0,167.0,18.2,0.806,0.925,0.838,86.2,act on every warning,act on every warning
+clocks,new wells drilled 4 at a time,0.3,2189.9,417.6,43.4,152.7,30.9,0.762,0.93,0.807,90.6,act on every warning,act on every warning
+clocks,no new wells,0.3,1393.4,49.8,16.8,0.0,0.0,0.53,0.84,0.53,41.1,act on every warning,act on every warning
+clocks,1 new well a year,0.3,1537.1,180.8,18.7,0.0,0.0,0.673,0.91,0.673,49.5,act on every warning,act on every warning
+clocks,half of late oil is recovered,0.3,1097.3,79.4,12.3,0.0,0.0,0.815,0.965,0.815,57.6,act on every warning,act on every warning
+clocks,oil at USD 50,0.3,1356.8,174.3,16.0,0.0,0.0,0.815,0.965,0.815,57.6,act on every warning,act on every warning
+clocks,oil at USD 90,0.3,2048.8,427.3,26.0,252.4,24.7,0.815,0.965,0.893,57.6,act on every warning,act on every warning
+clocks,pumps last 2.5 years,0.3,3037.0,376.2,30.3,240.5,35.3,0.983,0.999,0.997,72.4,act on every warning,act on every warning
+clocks,pumps last 3 years,0.3,2103.1,381.8,26.5,233.9,23.2,0.894,0.984,0.948,62.1,act on every warning,act on every warning
+clocks,pumps last 4 years,0.3,1450.8,206.4,18.8,0.0,0.0,0.755,0.946,0.755,54.3,act on every warning,act on every warning
+clocks,pumps last 5 years,0.3,1118.4,62.0,17.7,0.0,0.0,0.666,0.91,0.666,49.5,act on every warning,act on every warning
+clocks,pumps differ more,0.3,1731.1,126.3,30.9,16.2,13.8,0.82,0.98,0.858,57.3,act on every warning,act on every warning
+clocks,pump lives with Weibull shape 1.7,0.3,1683.0,228.7,23.4,28.5,10.5,0.81,0.969,0.825,55.2,act on every warning,act on every warning
+clocks,workovers take 13 to 27 days,0.3,4580.9,238.7,40.6,0.0,0.0,0.998,1.0,0.998,102.8,act on every warning,act on every warning
+clocks,workovers take twice as long,0.3,5725.1,176.5,41.5,0.0,0.0,1.0,1.0,1.0,122.6,act on every warning,act on every warning
+clocks,warned wells go before drilling,0.3,1702.8,-813.8,92.8,63.5,14.3,0.815,0.997,0.851,57.6,selective,selective
+clocks,warnings never run out,0.3,1702.8,294.2,21.3,57.9,15.6,0.815,0.999,0.867,57.6,act on every warning,act on every warning
+clocks,warning times are exact,0.3,1702.8,331.5,20.5,74.2,12.9,0.815,0.938,0.838,57.6,act on every warning,act on every warning
+random,base case,0.1,1668.2,225.5,25.0,225.6,25.0,0.806,0.903,0.903,54.9,selective,act on every warning = selective
+random,failures caught 40%,0.1,1668.2,103.8,26.7,90.6,27.2,0.806,0.899,0.891,54.9,act on every warning,act on every warning = selective
+random,failures caught 80%,0.1,1668.2,341.5,24.4,341.5,24.4,0.806,0.91,0.91,54.9,act on every warning,act on every warning
+random,late new well costs half,0.1,1638.2,224.6,24.1,224.6,24.1,0.806,0.903,0.903,54.9,act on every warning,act on every warning
+random,late new well costs double,0.1,1728.1,227.3,28.1,226.1,27.3,0.806,0.903,0.903,54.9,act on every warning,act on every warning = selective
+random,no cost for drilling delay,0.1,1608.2,223.6,23.5,222.0,23.9,0.806,0.903,0.903,54.9,act on every warning,act on every warning = selective
+random,planning takes 0 days,0.1,1206.8,-30.6,25.5,1.8,20.5,0.816,0.933,0.892,26.8,selective,wait = selective
+random,planning takes 15 days,0.1,1439.1,100.6,24.5,100.0,24.6,0.811,0.921,0.918,41.2,act on every warning,act on every warning = selective
+random,planning takes 60 days,0.1,2132.6,398.9,26.6,399.3,26.4,0.795,0.87,0.87,84.8,selective,act on every warning = selective
+random,new wells drilled 4 at a time,0.1,2144.2,241.9,43.6,241.3,43.6,0.751,0.851,0.851,84.8,act on every warning,act on every warning = selective
+random,no new wells,0.1,1362.2,111.6,20.8,114.3,20.6,0.52,0.695,0.685,39.3,selective,act on every warning = selective
+random,1 new well a year,0.1,1505.5,172.8,23.9,170.4,23.8,0.662,0.805,0.805,47.0,act on every warning,act on every warning
+random,half of late oil is recovered,0.1,1076.5,66.9,14.4,58.7,14.3,0.806,0.903,0.883,54.9,act on every warning,act on every warning = selective
+random,oil at USD 50,0.1,1330.1,134.8,18.9,129.0,18.6,0.806,0.903,0.902,54.9,act on every warning,act on every warning = selective
+random,oil at USD 90,0.1,2006.2,316.1,31.3,316.1,31.3,0.806,0.903,0.903,54.9,act on every warning,act on every warning = selective
+random,pumps last 2.5 years,0.1,3074.5,239.7,42.5,233.7,42.9,0.967,0.988,0.988,70.0,act on every warning,act on every warning
+random,pumps last 3 years,0.1,2106.8,254.6,32.5,255.0,32.4,0.882,0.951,0.951,60.0,selective,act on every warning = selective
+random,pumps last 4 years,0.1,1422.6,179.1,21.1,179.7,21.1,0.746,0.864,0.863,52.3,selective,act on every warning = selective
+random,pumps last 5 years,0.1,1082.2,68.7,19.0,63.0,18.9,0.657,0.798,0.782,48.6,act on every warning,act on every warning = selective
+random,workovers take 13 to 27 days,0.1,4345.3,127.3,53.9,113.3,55.9,0.994,0.997,0.998,95.4,act on every warning,act on every warning = selective
+random,workovers take twice as long,0.1,5392.3,90.5,50.5,91.6,54.8,0.997,0.999,0.999,116.1,selective,act on every warning = selective
+random,warned wells go before drilling,0.1,1668.2,79.4,40.5,102.3,33.3,0.806,0.935,0.932,54.9,selective,selective
+random,warnings never run out,0.1,1668.2,88.5,25.8,87.4,26.0,0.806,0.951,0.951,54.9,act on every warning,act on every warning = selective
+random,warning times are exact,0.1,1668.2,279.5,23.9,277.7,23.4,0.806,0.883,0.883,54.9,act on every warning,act on every warning = selective
+random,base case,0.3,1668.2,26.2,30.2,1.2,12.2,0.806,0.979,0.821,54.9,act on every warning,wait = act on every warning = selective
+random,failures caught 40%,0.3,1668.2,-57.8,28.7,0.0,0.0,0.806,0.977,0.806,54.9,wait,wait
+random,failures caught 80%,0.3,1668.2,140.4,31.4,65.9,28.4,0.806,0.981,0.931,54.9,act on every warning,act on every warning
+random,late new well costs half,0.3,1638.2,38.1,28.2,2.2,11.9,0.806,0.979,0.821,54.9,act on every warning,act on every warning
+random,late new well costs double,0.3,1728.1,2.3,35.5,-0.9,13.3,0.806,0.979,0.821,54.9,act on every warning,wait = act on every warning = selective
+random,no cost for drilling delay,0.3,1608.2,50.0,26.9,3.2,11.7,0.806,0.979,0.821,54.9,act on every warning,act on every warning
+random,planning takes 0 days,0.3,1206.8,-233.1,28.3,0.0,0.0,0.816,0.994,0.816,26.8,wait,wait
+random,planning takes 15 days,0.3,1439.1,-103.3,29.2,0.0,0.0,0.811,0.988,0.811,41.2,wait,wait
+random,planning takes 60 days,0.3,2132.6,252.4,28.7,79.6,22.0,0.795,0.944,0.842,84.8,act on every warning,act on every warning
+random,new wells drilled 4 at a time,0.3,2144.2,2.8,52.7,4.3,33.8,0.751,0.96,0.815,84.8,selective,wait = act on every warning = selective
+random,no new wells,0.3,1362.2,-233.6,23.6,0.0,0.0,0.52,0.91,0.52,39.3,wait,wait
+random,1 new well a year,0.3,1505.5,-101.7,27.0,0.0,0.0,0.662,0.95,0.662,47.0,wait,wait
+random,half of late oil is recovered,0.3,1076.5,-67.6,17.6,0.0,0.0,0.806,0.979,0.806,54.9,wait,wait
+random,oil at USD 50,0.3,1330.1,-27.4,22.9,0.0,0.0,0.806,0.979,0.806,54.9,wait,wait
+random,oil at USD 90,0.3,2006.2,79.7,37.5,19.7,31.3,0.806,0.979,0.9,54.9,act on every warning,act on every warning
+random,pumps last 2.5 years,0.3,3074.5,200.7,43.2,97.9,47.6,0.967,0.998,0.995,70.0,act on every warning,act on every warning
+random,pumps last 3 years,0.3,2106.8,142.7,31.4,39.0,34.1,0.882,0.99,0.955,60.0,act on every warning,act on every warning
+random,pumps last 4 years,0.3,1422.6,-44.0,30.0,0.0,0.0,0.746,0.966,0.746,52.3,wait,wait
+random,pumps last 5 years,0.3,1082.2,-183.3,21.1,0.0,0.0,0.657,0.948,0.657,48.6,wait,wait
+random,workovers take 13 to 27 days,0.3,4345.3,80.5,56.2,0.0,0.0,0.994,1.0,0.994,95.4,act on every warning,act on every warning
+random,workovers take twice as long,0.3,5392.3,91.2,52.4,0.0,0.0,0.997,1.0,0.997,116.1,act on every warning,act on every warning
+random,warned wells go before drilling,0.3,1668.2,-2030.0,134.3,-1.1,13.1,0.806,0.999,0.824,54.9,wait,wait = selective
+random,warnings never run out,0.3,1668.2,-16.5,33.8,-17.5,12.7,0.806,0.999,0.831,54.9,wait,wait = act on every warning
+random,warning times are exact,0.3,1668.2,106.8,27.4,8.1,12.2,0.806,0.958,0.818,54.9,act on every warning,act on every warning

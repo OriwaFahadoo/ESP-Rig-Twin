@@ -120,6 +120,7 @@ class Result:
     preventive: int = 0         # workovers on wells still producing
     waits: list = dc_field(default_factory=list)   # failure to workover start
     false_preventive: int = 0   # of which, pumps that were not about to fail
+    cancelled_plans: int = 0    # requests dropped because the warning ran out
     backup_workovers: int = 0   # workovers on wells with a backup pump
     late_well_days: float = 0.0 # days that new wells started late, summed over wells
     deferred_cost: float = 0.0
@@ -257,6 +258,8 @@ class _Field:
         # a millionth of a day later, so that a pump failing on the last day still counts
         yield self.env.timeout(self.cfg.warning_expiry * self.cfg.alarm_horizon + 1e-6)
         if well.pump == pump and well.failed_at is None and well.last_warning == warned_at:
+            if well.accepted_at is not None and self.env.now >= self.cfg.warmup:
+                self.res.cancelled_plans += 1
             well.flagged_at = well.accepted_at = None
 
     def accept(self, well):

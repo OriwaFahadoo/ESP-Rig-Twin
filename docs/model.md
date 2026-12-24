@@ -13,7 +13,7 @@
 - **Planning time** passes between a request (a failure, or a warning that is acted on) and the earliest start of the job.
 - **Backup pumps** take over when the first pump fails. The rig is needed only after both fail, and warnings count only for the second pump.
 - **Alarms** come from a stand-in for a real predictor. A set share of failures is flagged a set number of days ahead, and false alarms occur at random. The real time to failure varies by ±50% around the stated warning time (assumed).
-- **A warning runs out** after 1.5 times its stated time if the pump is still running. The request is cancelled, at no cost. A later warning opens a new one.
+- **A warning runs out** after 1.5 times its stated time if the pump is still running. The request is cancelled, at no cost. A second warning while one is open extends it, and a warning after that opens a new one.
 - **A planned replacement** also stops production while the rig works on the well.
 - **The first year** is a warm-up and is left out of the results.
 

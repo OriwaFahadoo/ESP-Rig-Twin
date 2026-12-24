@@ -19,7 +19,7 @@ That was a flaw in our first plan. The rule is now fixed in advance: act if the 
 Yes. In the base case with no false alarms, going from 10 to 60 days raises the saving from 97 to 426, and from 60 to 120 days adds 119. Part of the value is simply that planning can start early, and planning takes 30 days in our model, which is assumed. If warnings go before drilling and false alarms are common, a longer warning can even hurt, because false ones stay open longer.
 
 **6. Your inputs are assumed. Why believe the map?**
-Do not believe the exact borders. Believe the pattern: we made 23 changes, one at a time, and we say which ones move the answer. The largest are the order of work, planning time and workover time. An operator can put in their own numbers.
+Do not believe the exact borders. Believe the pattern: we made up to 25 changes, one at a time, for both kinds of failure, and we say which ones move the answer. The largest are the order of work, planning time, the amount of drilling and workover time. An operator can put in their own numbers.
 
 **7. Do offshore pumps wear out, or fail at random?**
 We do not know for this region, and we found no published offshore value, so we show both. The average life of 3 to 4 years is published for a field offshore Abu Dhabi. Our failure clocks say that wear-out or random depends on how much pumps differ from each other.
@@ -37,10 +37,13 @@ Say "we have not found an open model that joins pump warnings to a rig shared wi
 Get run lives and rig logs from an operator, add current leakage as a warning sign, and make the selective rule count the pump failures likely to arrive while the rig is away.
 
 **12. Why does the rig answer a warning that is months old, or before drilling?**
-In our first version it did both, and that drove the answer. An independent check found it. Now drilling goes first, because a waiting new well is losing oil today and a warned well is still producing. A warning also runs out after 1.5 times its stated time. We show the other settings beside the base case, because this choice matters as much as the false alarm rate.
+In our first version it did both, and that drove the answer. An independent check found it. Now drilling goes first, because a waiting new well is losing oil today and a warned well is still producing. A warning also runs out after 1.5 times its stated time. We show the other settings beside the base case, because this choice can matter as much as the false alarm rate.
 
 **13. Did you choose those rules to get a better result?**
 We wrote the reasons down before our new runs, in `rig_rules.md`. We had already seen the check's numbers for 60 days of warning, so the choice was not blind, and we say so. All settings are in the results.
 
 **14. What do you leave out that favours warnings?**
-Planning that is cancelled costs nothing in our model, and all late oil counts as lost. We also assume that one warning system can have any mix of false alarms and warning time.
+Planning that is cancelled costs nothing in our model. With wear-out failures and 60 days of warning, acting stops paying if each cancelled plan costs about USD 23 million at 0.1 false alarms, but only 2 million at 0.5. Also, all late oil counts as lost. We also assume that one warning system can have any mix of false alarms and warning time.
+
+**15. So should an operator act on every warning?**
+Not always. In our base case it is cheapest or tied, but that needs drilling to go first, 30 days of planning per job and two new wells a year. If pumps fail at random and false alarms are common, less planning or less drilling makes waiting cheaper.
