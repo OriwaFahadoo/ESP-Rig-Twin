@@ -55,9 +55,12 @@ backup_pump:
 prediction:
   alarm_horizon_days:   {value: 60, status: design}
   recall:               {value: 0.6, status: assumed, note: "share of failures that get an alarm. Baker Hughes reports 56% (SPE-214462)"}
+  warning_spread:       {value: 0.5, levels: [0, 0.5], status: assumed, note: "a warning comes 1 +/- this share of the stated time before failure"}
+  warning_expiry:       {value: 1.5, status: design, note: "a warning is dropped after this many times the stated time; see docs/rig_rules.md"}
   false_alarms_per_pump_year: {value: 0.1, status: assumed}
 
 policy:
+  drilling_first:       {value: true, levels: [true, false], status: design, note: "waiting new wells go ahead of warned wells; see docs/rig_rules.md"}
   replacement_age_days: {value: 1095, status: assumed, note: "used by the fixed-interval policy; not tuned"}
 
 simulation:

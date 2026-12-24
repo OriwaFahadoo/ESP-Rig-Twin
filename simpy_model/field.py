@@ -42,6 +42,9 @@ class FieldConfig:
     backup_life_share: float = 1.0      # life of the second pump, as a share of a new one
     backup_extra_cost: float = 0.0      # extra cost of each workover on such a well
     false_alarms_use_rig: bool = True   # False only to separate the effects of false alarms
+    drilling_first: bool = False        # waiting new wells go ahead of warned wells
+    warning_spread: float = 0.0         # a true warning comes H x (1 +/- this) before failure
+    warning_expiry: float = 0.0         # drop a warning after this many H; 0 = never
     selectivity: float = 1.0            # selective rule: act if benefit > selectivity x cost
     expected_wait: float = 45           # selective rule: usual wait for the rig, days
     life_table: tuple = ()              # pump lives from physics/clocks.py; empty = Weibull
@@ -66,6 +69,9 @@ class FieldConfig:
             oil_price=p["economics"]["oil_price_usd_per_bbl"]["value"],
             interval_days=p["policy"]["replacement_age_days"]["value"],
             alarm_horizon=p["prediction"]["alarm_horizon_days"]["value"],
+            drilling_first=p["policy"]["drilling_first"]["value"],
+            warning_spread=p["prediction"]["warning_spread"]["value"],
+            warning_expiry=p["prediction"]["warning_expiry"]["value"],
             recall=p["prediction"]["recall"]["value"],
             false_alarms_per_year=p["prediction"]["false_alarms_per_pump_year"]["value"],
             prep_days=p["workover"]["prep_days"]["value"],
@@ -138,6 +144,8 @@ class _Well:
         self.accepted_at = None  # when the rule decided to act on the warning
         self.fails_at = None     # hidden from the rules, used only for counting
         self.detected = False
+        self.lead = 0.0          # days between the true warning and failure
+        self.last_warning = None
         self.backup = False      # has a second pump
         self.down_from = None    # set while a workover is under way
 
@@ -183,15 +191,25 @@ class _Field:
             life += self.draw_life(rng) * cfg.backup_life_share
         well.failed_at = well.flagged_at = well.accepted_at = None
         well.fails_at, well.detected = self.env.now + life - age, detected
+        well.last_warning = None
+        extra = np.random.default_rng((*self.key, 5, well.index, well.pump))
+        well.lead = cfg.alarm_horizon * extra.uniform(1 - cfg.warning_spread, 1 + cfg.warning_spread)
         self.env.process(self.fail_later(well, well.pump, life - age))
 
         flag = None
         if self.policy == "interval":
             flag = max(cfg.interval_days - age, 0)
-        elif self.policy in ("alarm", "opportunistic", "selective"):
+        elif self.policy == "reactive":
+            pass
+        elif cfg.warning_expiry > 0:
+            if detected:
+                self.env.process(self.warn_later(well, well.pump, max(life - age - well.lead, switch)))
+            if cfg.false_alarms_per_year > 0:
+                self.env.process(self.false_alarms(well, well.pump, switch, gap, extra))
+        else:                    # a warning never runs out, so only the first one counts
             times = []
             if detected:
-                times.append(max(life - age - cfg.alarm_horizon, switch))
+                times.append(max(life - age - well.lead, switch))
             if cfg.false_alarms_per_year > 0:
                 times.append(switch + gap * YEAR / cfg.false_alarms_per_year)
             flag = min(times, default=None)
@@ -219,6 +237,28 @@ class _Field:
             if self.policy != "selective" or self.worth_acting(well):
                 self.accept(well)
 
+    def false_alarms(self, well, pump, start, gap, rng):
+        delay = start + gap * YEAR / self.cfg.false_alarms_per_year
+        while well.pump == pump and well.failed_at is None:
+            yield from self.warn_later(well, pump, delay)
+            delay = rng.exponential() * YEAR / self.cfg.false_alarms_per_year
+
+    def warn_later(self, well, pump, delay):
+        """A warning that runs out. A second one while the first is open extends it."""
+        yield self.env.timeout(delay)
+        if well.pump != pump or well.failed_at is not None:
+            return
+        well.last_warning = self.env.now
+        self.env.process(self.expire_later(well, pump, self.env.now))
+        if well.flagged_at is None:
+            yield from self.flag_later(well, pump, 0)
+
+    def expire_later(self, well, pump, warned_at):
+        # a millionth of a day later, so that a pump failing on the last day still counts
+        yield self.env.timeout(self.cfg.warning_expiry * self.cfg.alarm_horizon + 1e-6)
+        if well.pump == pump and well.failed_at is None and well.last_warning == warned_at:
+            well.flagged_at = well.accepted_at = None
+
     def accept(self, well):
         """Put a warned well on the rig's list. Planning starts now."""
         well.accepted_at = self.env.now
@@ -229,7 +269,7 @@ class _Field:
 
     def is_false(self, well):
         """Would this pump have kept running past the warning time?"""
-        early = well.fails_at - self.env.now > self.cfg.alarm_horizon + 1e-6
+        early = well.fails_at - self.env.now > well.lead + 1e-6
         return early or not well.detected
 
     def worth_acting(self, well):
@@ -291,7 +331,7 @@ class _Field:
                 return min(here, key=lambda w: (w.failed_at is None, w.failed_at or w.flagged_at))
         if failed:
             return min(failed, key=lambda w: w.failed_at)
-        if flagged:
+        if flagged and not (self.cfg.drilling_first and self.drill_queue):
             return min(flagged, key=lambda w: w.flagged_at)
         return None
 

@@ -43,7 +43,8 @@ def write(name, rows):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    cfg = FieldConfig.from_yaml(recall=0.8, prep_days=0, cost_drilling_delay=False)
+    cfg = FieldConfig.from_yaml(recall=0.8, prep_days=0, cost_drilling_delay=False,
+                                drilling_first=False, warning_spread=0, warning_expiry=0)
     base = runs(cfg, "reactive")
     base_cost = np.array([r.cost_usd for r in base]) / 1e6
 

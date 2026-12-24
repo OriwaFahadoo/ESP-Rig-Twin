@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from simpy_model import FieldConfig, simulate
-from simpy_model.field import POLICIES, YEAR
+from simpy_model.field import POLICIES, YEAR, _Field
 
 CFG = FieldConfig.from_yaml()
 
@@ -57,7 +57,8 @@ def test_waiting_time_matches_queueing_theory():
 
 
 # --- parts added for the shared-rig question ------------------------------
-OLD = replace(CFG, recall=0.8, prep_days=0, cost_drilling_delay=False)
+OLD = replace(CFG, recall=0.8, prep_days=0, cost_drilling_delay=False,
+              drilling_first=False, warning_spread=0, warning_expiry=0)
 
 
 @pytest.mark.parametrize("policy, cost", [("reactive", 1166.696), ("interval", 1305.019),
@@ -119,3 +120,52 @@ def test_false_alarms_without_the_rig_leave_the_rig_free():
     free = simulate(replace(cfg, false_alarms_use_rig=False), "alarm")
     assert free.false_preventive > 0
     assert free.rig_busy_days < full.rig_busy_days
+
+
+# --- how the rig treats warnings (docs/rig_rules.md) ----------------------
+def jobs(cfg, policy="alarm", reps=20):
+    return [simulate(cfg, policy, rep=i) for i in range(reps)]
+
+
+def test_warnings_that_run_out_waste_fewer_pumps():
+    cfg = replace(CFG, false_alarms_per_year=0.2)
+    keep = sum(r.false_preventive for r in jobs(replace(cfg, warning_expiry=0)))
+    drop = sum(r.false_preventive for r in jobs(cfg))
+    assert 0 < drop < keep
+
+
+def test_a_very_late_expiry_is_the_same_as_none():
+    cfg = replace(CFG, false_alarms_per_year=0.2)
+    assert simulate(replace(cfg, warning_expiry=1e6), "alarm") == simulate(replace(cfg, warning_expiry=0), "alarm")
+
+
+def test_no_true_warning_runs_out_before_the_failure():
+    """With no rig delay from planning and no false alarms, expiry at the
+    longest lead time changes nothing."""
+    cfg = replace(CFG, false_alarms_per_year=0)
+    assert simulate(cfg, "alarm") == simulate(replace(cfg, warning_expiry=0), "alarm")
+
+
+def test_drilling_first_shortens_the_drilling_delay():
+    cfg = replace(CFG, false_alarms_per_year=0.2)
+    late = {first: np.mean([r.late_well_days for r in jobs(replace(cfg, drilling_first=first))])
+            for first in (True, False)}
+    assert late[True] < late[False]
+
+
+def test_drilling_first_changes_nothing_without_warnings_or_drilling():
+    for cfg, policy in ((CFG, "reactive"), (replace(CFG, drill_wells_per_year=0), "alarm")):
+        assert (simulate(replace(cfg, drilling_first=True), policy)
+                == simulate(replace(cfg, drilling_first=False), policy))
+
+
+def test_false_alarms_come_at_the_set_rate():
+    """Count them on pumps that never fail and are never replaced."""
+    cfg = replace(CFG, life_mean=1e9, life_shape=5, false_alarms_per_year=0.2, horizon=40 * YEAR)
+    class Count(_Field):
+        seen = 0
+        def flag_later(self, well, pump, delay):
+            Count.seen += 1
+            yield self.env.timeout(delay)
+    Count(cfg, "alarm", 1, 0).run()
+    assert Count.seen == pytest.approx(0.2 * 40 * cfg.wells, rel=0.12)
