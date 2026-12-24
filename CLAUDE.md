@@ -16,7 +16,7 @@ An offshore oil field has 50 wells with electric submersible pumps (ESPs) and **
 
 **What is new:** vendors sell failure prediction, and there is a large literature on rig scheduling. We have not found an open model that joins them for ESP wells sharing one rig. Say "we have not found", never "first" or "nobody has done".
 
-**What we found so far (assumed inputs):** what the rig does with a warning can matter as much as how good the warning is. If drilling goes before warnings, acting on every warning is cheapest or tied everywhere on the map. **This holds for 30 days of planning and 2 new wells a year.** With less of either, waiting can be cheaper, mostly with random failures and many false alarms. If warnings go first, false alarms can overload the rig. The first version said "never act at 0.2 false alarms or more". **That is withdrawn**, so do not repeat it without naming the order of work.
+**What we found so far (assumed inputs):** what the rig does with a warning can matter as much as how good the warning is. If drilling goes before warnings, acting on every warning is cheapest or tied everywhere on the map. **This holds for 30 days of planning and 2 new wells a year.** Under other conditions, for example with less of either, waiting can be cheaper, mostly with random failures and many false alarms. If warnings go first, false alarms can overload the rig. The first version said "never act at 0.2 false alarms or more". **That is withdrawn**, so do not repeat it without naming the order of work.
 
 **The question changed on 24 December 2026.** It used to ask only how accurate prediction must be. The code now answers the new question. `analysis/compare.py` keeps the old study for the record.
 

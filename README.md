@@ -19,7 +19,7 @@ Commercial tools can predict pump failures. Acting on a warning has a price: a f
 With these assumed inputs:
 
 - **What the rig does with a warning can matter as much as how good the warning is.**
-- If waiting new wells go before warned wells, acting on every warning is cheapest or tied everywhere on the map. This needs 30 days of planning per job and two new wells a year. With less of either, waiting is cheaper in some cases, mostly when pumps fail at random and false alarms are common.
+- If waiting new wells go before warned wells, acting on every warning is cheapest or tied everywhere on the map. This needs 30 days of planning per job and two new wells a year. Under other conditions, for example with less of either, waiting is cheaper in some cases, mostly when pumps fail at random and false alarms are common.
 - If warned wells go first, 0.2 or more false alarms per pump per year overload the rig when warnings come 60 days ahead or more. Being selective or waiting is then cheaper.
 - Backup pumps on most wells help more than even perfect warnings, before the extra price of the backup.
 
