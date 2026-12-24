@@ -1,0 +1,6 @@
+numpy
+simpy
+scipy
+pyyaml
+matplotlib
+pytest

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated data (rebuild from the seed)
+data/
+*.parquet
+
+# Documents we may not redistribute
+research/papers/local/
+equipment/datasheets/
+
+# LaTeX build files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# System, editor and secrets
+.DS_Store
+Thumbs.db
+.vscode/
+.env

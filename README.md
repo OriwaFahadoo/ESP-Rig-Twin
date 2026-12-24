@@ -2,7 +2,7 @@
 
 **An open digital twin of an offshore oil field that asks: how accurate must pump failure prediction be before it is worth acting on?**
 
-> **Status: early development (started December 2026).** The design is complete and the models are being built. There are no results yet. See the [roadmap](#roadmap).
+> **Status: early development (started December 2026).** A first field simulation runs and is tested. Its inputs are not calibrated yet, so the numbers below are illustrative. See the [roadmap](#roadmap).
 
 ## The problem
 
@@ -10,7 +10,37 @@ Electric submersible pumps (ESPs) lift oil from wells. When one fails offshore, 
 
 Commercial tools can predict pump failures. We have not found an open model that shows what to do with those predictions when there is only one rig, or how good they must be to save money. False alarms matter too, because each one uses up rig time.
 
-## What this project does
+## First illustrative result
+
+![Saving and drilling delay against prediction quality](results/sweep.png)
+
+With these assumed inputs, too many false alarms wipe out the benefit of prediction. At 0.3 false alarms per pump-year, acting on predictions costs more than waiting for failures, even when every failure is predicted. The rig also falls years behind on drilling. These findings may change once the model is calibrated.
+
+## Quick start
+
+Requires Python 3.12.
+
+```bash
+git clone https://github.com/OriwaFahadoo/ESP-Rig-Twin.git
+cd ESP-Rig-Twin
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+pytest                           # run the tests
+python -m analysis.compare       # recreate the results and figure
+```
+
+Or run one simulation from Python:
+
+```python
+from simpy_model import simulate
+
+result = simulate(policy="alarm", seed=2027)
+print(result.mean_wait, result.cost_usd)
+```
+
+## What the full project will do
 
 1. **Simulates pump and motor aging:** wear, scale, gas, winding temperature and insulation life.
 2. **Generates a synthetic field:** 50 wells over 10 years, with daily sensor data.
@@ -37,61 +67,53 @@ physics/  ->  ml/  ->  scenarios/*.csv  ->  simpy_model/  ->  results/*.csv  -> 
                                         ->  plantsim/     ->
 ```
 
-The field model is built twice, in SimPy and in Siemens Plant Simulation, so each can be checked against the other. **The SimPy version is intended to run without any Siemens software.**
+The field model will be built twice, in SimPy and in Siemens Plant Simulation, so each can be checked against the other. **The SimPy version is intended to run without any Siemens software.**
 
 ## Repository layout
 
-| Folder | Contents |
+| Path | Contents |
 | --- | --- |
-| `params/` | Every input value, marked with its source or as an assumption |
-| `physics/` | Pump, motor and failure models |
-| `ml/` | Features and failure prediction |
-| `scenarios/` | Failure and alarm tables read by both field models |
-| `simpy_model/` | Field and rig model in Python |
-| `plantsim/` | Field and rig model in Siemens Plant Simulation |
-| `results/` | Simulation outputs |
-| `analysis/` | Statistics and figures |
-| `docs/` | Design notes |
+| [`CLAUDE.md`](CLAUDE.md) | **Project guide: current state, rules, decisions and known problems** |
+| [`docs/plan.md`](docs/plan.md) | Tasks for the three team roles |
+| `params/field.yaml` | Every input value, marked with its source or as an assumption |
+| `simpy_model/` | Field and rig simulation |
+| `physics/` | Pump, well, motor and cable models |
+| `analysis/`, `results/` | Policy comparison and its outputs |
+| `tests/` | Automated tests |
+| [`docs/`](docs) | Model rules, data formats, Plant Simulation plan |
+| [`docs/physics/esp_physics.pdf`](docs/physics/esp_physics.pdf) | Equations, derivations and circuits |
+| [`research/`](research) | Reading list, current approaches, references |
+| [`equipment/`](equipment) | How each part works, key numbers, datasheet links |
+| [`reports/`](reports) | Abstract draft and paper outline |
 
-## Setup
-
-Requires Python 3.12.
-
-```bash
-git clone https://github.com/YOUR-USERNAME/esp-rig-twin.git
-cd esp-rig-twin
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-On a Mac, LightGBM also needs `brew install libomp`.
-
-Run instructions will be added as each model is released.
+The `ml/`, `scenarios/` and `plantsim/` parts shown above are planned.
 
 ## Roadmap
 
 - [x] Research question and model design
 - [x] Initial parameter file
-- [ ] Pump and motor aging models
+- [x] First SimPy field model with four rig policies
+- [x] Check against M/G/1 queueing theory
+- [x] Steady-state pump, well, motor and cable models
+- [ ] Pump wear and insulation aging over time
 - [ ] Calibration to published pump run lives
 - [ ] Synthetic field data
 - [ ] Failure prediction model
-- [ ] SimPy field model
+- [ ] Backup pumps and spare lead times in the field model
 - [ ] Plant Simulation field model
 - [ ] Validation and cross-check of the two field models
 - [ ] Experiments and break-even curve
 
 ## Planned validation
 
-- Reproduce the wait of about three months in the published Qatar case.
-- Compare rig waiting times with M/G/1 queueing theory.
+- Reproduce the wait of about three months in the published Qatar case. The current uncalibrated model gives about 27 days.
 - Compare simulated pump run lives with published field data.
 - Compare the SimPy and Plant Simulation results.
 
 ## Limitations
 
-- All sensor data is synthetic. No operator data is used.
+- No operator data is used. Predictions currently come from a simple stand-in, not a trained model.
+- Drilling delay is reported but not included in the cost.
 - Many inputs are assumptions, marked as such in `params/field.yaml`.
 - This is a research and teaching tool, not a basis for real operating decisions.
 
@@ -107,4 +129,4 @@ Questions, corrections and better parameter sources are welcome. Please open an 
 
 ## Licence
 
-Code is released under the [MIT Licence](LICENSE). Siemens software is not included and has its own licence terms.
+Code is released under the [MIT Licence](LICENSE). Papers in `research/papers/open/` keep their own licences. Siemens software is not included and has its own licence terms.

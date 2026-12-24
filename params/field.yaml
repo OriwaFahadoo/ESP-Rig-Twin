@@ -1,0 +1,52 @@
+# Every input value for the model.
+# status: "source"  = taken from the reference given
+#         "assumed" = placeholder; replace with a literature value or test its sensitivity
+#         "design"  = a modelling choice
+
+references:
+  slb_qatar: https://www.slb.com/resource-library/case-study/al/dual-esp-nine-wells-qatar-cs
+
+field:
+  platforms:            {value: 6, status: source, ref: slb_qatar}
+  esp_wells:            {value: 50, status: source, ref: slb_qatar, note: "case reports 50+"}
+  dual_esp_wells:       {levels: [0, 9], status: design, note: "9 matches the case; not modelled yet"}
+  oil_rate_bbl_per_day: {range: [1000, 3000], status: assumed}
+
+pump:
+  mean_run_life_days:   {value: 1277.5, status: assumed, note: "3.5 years; to be calibrated to published run lives"}
+  weibull_shape:        {value: 1.5, status: assumed, note: "above 1 means failures become more likely with age"}
+
+rig:
+  count:                {value: 1, status: source, ref: slb_qatar}
+  day_rate_usd:         {value: 120000, status: source, ref: slb_qatar, note: "not used yet; see workover cost"}
+  move_days:            {range: [2, 5], status: assumed}
+
+workover:
+  cost_usd:             {range: [3000000, 5000000], status: source, ref: slb_qatar, note: "check whether this already includes rig days, to avoid counting them twice"}
+  duration_days:        {range: [7, 15], status: assumed}
+  spare_lead_time_days: {levels: [30, 90], status: assumed, note: "not modelled yet"}
+
+drilling:
+  wells_per_year:       {value: 2, status: assumed}
+  days_per_well:        {range: [40, 60], status: assumed}
+
+economics:
+  oil_price_usd_per_bbl: {value: 70, status: assumed}
+
+prediction:
+  alarm_horizon_days:   {value: 60, status: design}
+  recall:               {value: 0.8, status: assumed, note: "share of failures that get an alarm"}
+  false_alarms_per_pump_year: {value: 0.1, status: assumed}
+
+policy:
+  replacement_age_days: {value: 1095, status: assumed, note: "used by the fixed-interval policy; not tuned"}
+
+simulation:
+  horizon_years:        {value: 10, status: design}
+  warmup_years:         {value: 1, status: design}
+  replications:         {value: 30, status: design}
+  base_seed:            {value: 2027, status: design}
+
+# Used to check the model. Never use as an input.
+validation_targets:
+  wait_for_rig_days:    {value: 90, status: source, ref: slb_qatar, note: "about 3 months"}

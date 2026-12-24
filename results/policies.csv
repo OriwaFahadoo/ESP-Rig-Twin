@@ -1,0 +1,5 @@
+policy,cost_musd,cost_musd_ci95,deferred_mbbl,deferred_mbbl_ci95,failures,failures_ci95,preventive_workovers,preventive_workovers_ci95,wait_days,wait_days_ci95,rig_utilization,rig_utilization_ci95,drilling_delay_days,drilling_delay_days_ci95
+reactive,1166.696,41.978,9.494,0.497,126.0,2.847,0.0,0.0,26.502,1.366,0.823,0.013,27.309,6.427
+interval,1305.019,24.691,8.283,0.292,98.367,3.577,82.9,2.741,21.925,0.916,0.998,0.002,513.016,64.995
+alarm,981.984,32.011,4.939,0.259,47.7,4.9,111.6,3.128,15.168,0.933,0.956,0.01,140.421,35.602
+opportunistic,999.811,30.036,5.113,0.243,40.833,2.989,119.633,2.851,19.577,1.415,0.937,0.011,84.941,19.432

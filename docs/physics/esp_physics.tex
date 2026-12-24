@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,siunitx,xcolor,enumitem,float}
+\usepackage[siunitx,european]{circuitikz}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{0B2E4F}\definecolor{a}{HTML}{0B6E4F}\definecolor{b}{HTML}{1F5FA8}\definecolor{c}{HTML}{C2571A}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\assumed}{\textcolor{c}{\textsf{\small[assumed]}}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\src}[1]{\textsuperscript{[#1]}}
+\title{\bfseries\color{ink}ESP physics reference}
+\author{ESP Rig Twin project}
+\date{December 2026}
+\begin{document}
+\maketitle
+This document derives the equations behind the project's pump, motor, cable, aging and rig models. Numbers marked \assumed{} are our own placeholders. Source numbers in brackets refer to the list at the end.
+
+\tableofcontents
+\newpage
+
+\section{The system}
+An electric submersible pump (ESP) is a long, thin electric pump hung on the production tubing. Power comes down a cable clamped to the tubing. From the bottom up, the string is: gauge, motor, seal (protector), intake or gas separator, and pump.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,box/.style={draw=ink,rounded corners=2pt,minimum height=9mm,minimum width=21mm,align=center},>=Latex]
+\node[box](s){Supply};\node[box,right=6mm of s](d){Variable speed\\drive};
+\node[box,right=6mm of d](f){Output\\filter};\node[box,right=6mm of f](t){Step-up\\transformer};
+\node[box,right=6mm of t](k){Cable\\1--3 km};
+\node[box,below=12mm of k](m){Motor};\node[box,left=6mm of m](p){Seal};\node[box,left=6mm of p](i){Intake};\node[box,left=6mm of i](u){Pump};\node[box,left=6mm of u](o){Tubing,\\wellhead};
+\foreach \x/\y in {s/d,d/f,f/t,t/k,k/m}\draw[->,b,thick](\x)--(\y);
+\foreach \x/\y in {m/p,p/i,i/u}\draw[->,c,thick](\x)--(\y);\draw[->,a,thick](u)--(o);
+\end{tikzpicture}
+\caption{Energy path: \textcolor{b}{electrical}, \textcolor{c}{shaft} and \textcolor{a}{fluid}.}
+\end{figure}
+
+The seal section keeps well fluid out of the motor, balances pressure as the motor oil expands, and carries pump thrust. Modern ESP motors are typically two-pole, three-phase squirrel-cage induction machines filled with oil. The oil insulates, lubricates and carries heat to the housing, where passing well fluid removes it\src{3}.
+
+\section{The well}
+\subsection{Inflow}
+Above the bubble point, flow from the reservoir is proportional to the pressure difference:
+\begin{equation} q = J\,(p_r-p_{bh}) \quad\Rightarrow\quad p_{bh}=p_r-\frac{q}{J} \label{eq:ipr}\end{equation}
+Here $J$ is the productivity index, $p_r$ the reservoir pressure and $p_{bh}$ the bottomhole pressure.
+
+\subsection{Friction}
+The Darcy--Weisbach loss over length $L$ is $\Delta p=f\frac{L}{D}\frac{\rho v^2}{2}$. For turbulent flow in a smooth pipe, Blasius gives $f=0.316\,\mathrm{Re}^{-1/4}$ with $\mathrm{Re}=\rho v D/\mu$. With $v=q/A$:
+\begin{equation}\Delta p_f = 0.158\,\frac{\rho L}{D}\Big(\frac{q}{A}\Big)^2\Big(\frac{\mu A}{\rho D q}\Big)^{1/4}\;\propto\; q^{1.75}\end{equation}
+
+\subsection{Head the pump must supply}
+Balancing pressure from the reservoir to the wellhead (pressure $p_{wh}$, vertical depth $h_w$) gives
+\[p_{bh}+\rho g H = p_{wh}+\rho g h_w+\Delta p_f .\]
+Substituting \eqref{eq:ipr}:
+\begin{equation} H_{\text{req}}(q)=h_w+\frac{p_{wh}-p_r+q/J+\Delta p_f(q)}{\rho g}\label{eq:sys}\end{equation}
+This is the \emph{system curve}. As the reservoir depletes, $p_r$ falls and the curve moves up, so flow drops even with a healthy pump.
+
+\section{The pump}
+\subsection{Where head comes from}
+Euler's turbomachine equation follows from angular momentum. Torque equals the rate of change of angular momentum, $T=\rho q\,(r_2v_{\theta2}-r_1v_{\theta1})$. Dividing shaft power $T\omega$ by $\rho g q$, with no swirl at the inlet:
+\begin{equation}H_{\text{ideal}}=\frac{u_2v_{\theta2}}{g},\qquad u_2=\omega r_2 .\end{equation}
+With blade angle $\beta_2$ and exit area $A_2$, $v_{\theta2}=u_2-\frac{q}{A_2\tan\beta_2}$. Ideal head therefore falls in a straight line with flow. Friction and shock losses add terms in $q^2$, which is why a quadratic fits real curves:
+\begin{equation}H(q)=c_0+c_1q+c_2q^2,\qquad c_2<0\end{equation}
+One stage gives only a few metres, so ESPs stack tens to hundreds of stages: $H_{\text{pump}}=N_{\text{stages}}H_{\text{stage}}$.
+
+\subsection{Affinity laws}
+Geometrically similar flow keeps velocity triangles the same shape, so every velocity scales with $\omega$. Flow is velocity times area, and head is velocity squared over $g$. With speed ratio $r=f/f_0$ (neglecting the small change in motor slip):
+\begin{equation}q\propto r,\qquad H\propto r^2,\qquad P=\rho g qH\propto r^3 .\end{equation}
+Applying this to the quadratic gives the curve at any frequency:
+\begin{equation}H(q,r)=r^2c_0+r\,c_1q+c_2q^2\label{eq:aff}\end{equation}
+
+\subsection{Operating point}
+The pump runs where \eqref{eq:aff} meets \eqref{eq:sys}. The project solves this numerically in \code{physics/well.py}, using a published well and pump model\src{1} (Table~\ref{tab:well}). That paper's viscosity correction is left out here.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}\begin{axis}[width=.82\linewidth,height=72mm,xlabel={Flow [L/s]},ylabel={Head [m]},xmin=0,xmax=22,ymin=0,ymax=1100,axis lines=left,grid=major,grid style={gray!18},domain=0:22,samples=60,clip=true]
+\addplot[b,thick]{959.7+7.4959*x-1.2454*x^2} node[pos=.12,above]{\small 60 Hz};
+\addplot[b,thick,dashed]{666.46+6.2466*x-1.2454*x^2} node[pos=.12,above]{\small 50 Hz};
+\addplot[b,thick,dotted]{426.53+4.9973*x-1.2454*x^2} node[pos=.12,above]{\small 40 Hz};
+\addplot[a,very thick,domain=.01:22]{-137.4+46.25*x+.878*x^1.75} node[pos=.88,left,xshift=-3pt]{\small well};
+\addplot[only marks,mark=*,c]coordinates{(16.50,744.3)(12.94,538.7)(9.70,357.9)};
+\end{axis}\end{tikzpicture}
+\caption{Pump curves (blue) and system curve (green). Dots are operating points.}
+\end{figure}
+
+\begin{table}[H]\centering
+\caption{Operating points from \code{physics/well.py}. Wellhead pressure is \SI{2}{\mega\pascal} \assumed.}
+\begin{tabular}{S[table-format=2.0]S[table-format=2.2]S[table-format=4.0]S[table-format=3.0]S[table-format=3.0]}\toprule
+{Frequency [Hz]}&{Flow [L/s]}&{Flow [bbl/d]}&{Head [m]}&{Fluid power [kW]}\\\midrule
+40&9.70&5270&358&32\\50&12.94&7033&539&65\\60&16.50&8967&744&114\\\bottomrule\end{tabular}\end{table}
+
+The flow includes water, and this well is larger than the 1,000--3,000 bbl/d oil rate assumed in the field model. It needs rescaling before the two are joined.
+
+\subsection{Power and wear}
+Shaft power is fluid power divided by pump efficiency:
+\begin{equation}P_{\text{shaft}}=\frac{\rho g q H}{\eta_p}\end{equation}
+Wear opens the seal gaps, so more fluid leaks back inside the pump. The simplest model scales the head by $(1-w)$. In the example at \SI{60}{Hz}, losing 10\% of head cuts flow by about 5\%, and losing 30\% cuts it by about 17\%. \textbf{Flow alone is therefore a weak early sign of wear.} Pressure rise across the pump is a better one.
+
+\section{The induction motor}
+\subsection{Synchronous speed and slip}
+Three-phase current in windings \ang{120} apart makes a field turning at
+\begin{equation}n_s=\frac{60f}{p}\ [\text{rpm}],\qquad s=\frac{n_s-n}{n_s}\end{equation}
+where $p$ is the number of pole \emph{pairs} and $s$ the slip. A two-pole machine ($p=1$) at \SI{60}{Hz} has $n_s=\SI{3600}{rpm}$. The rotor must slip, because without relative motion no rotor current is induced and there is no torque.
+
+\subsection{Equivalent circuit}
+The motor behaves like a transformer whose secondary (the rotor) turns. Rotor voltage is $sE$ and rotor reactance is $sX_r$. Dividing both by $s$ refers the rotor to stator frequency:
+\[I_r=\frac{sE}{R_r+jsX_r}=\frac{E}{R_r/s+jX_r}\]
+
+\begin{figure}[H]\centering
+\begin{circuitikz}[scale=.95]
+\draw (0,0) to[sV,l=$V_1$](0,3) to[R,l=$R_s$,i>^=$I_s$](3,3) to[L,l=$jX_s$](5.6,3) to[L,l=$jX_r$,i>^=$I_r$](9,3) to[R,l=$\dfrac{R_r}{s}$](9,0)--(0,0);
+\draw (5.6,3) to[L,l=$jX_m$,*-*](5.6,0);
+\end{circuitikz}
+\caption{Per-phase equivalent circuit, core loss neglected.}
+\end{figure}
+
+\subsection{Power and torque}
+Split the rotor resistor as $\frac{R_r}{s}=R_r+R_r\frac{1-s}{s}$. The first part is rotor heat and the second is mechanical power:
+\begin{align}P_{\text{gap}}&=3I_r^2\frac{R_r}{s} & P_{\text{rotor loss}}&=sP_{\text{gap}} & P_{\text{mech}}&=(1-s)P_{\text{gap}}\end{align}
+Torque is mechanical power over mechanical speed. Because $\omega_m=(1-s)\omega_s$, the factor cancels:
+\begin{equation}T=\frac{P_{\text{gap}}}{\omega_s}=\frac{3}{\omega_s}\,I_r^2\frac{R_r}{s}\end{equation}
+
+Replace everything left of the rotor by its Th\'evenin equivalent, $V_{th}=V_1\dfrac{jX_m}{R_s+j(X_s+X_m)}$ and $Z_{th}=\dfrac{jX_m(R_s+jX_s)}{R_s+j(X_s+X_m)}=R_{th}+jX_{th}$:
+\begin{equation}T(s)=\frac{3}{\omega_s}\frac{|V_{th}|^2\,R_r/s}{(R_{th}+R_r/s)^2+(X_{th}+X_r)^2}\end{equation}
+Setting $dT/ds=0$ gives the slip at peak torque. Peak torque itself does not depend on $R_r$:
+\begin{equation}s_{\max}=\frac{R_r}{\sqrt{R_{th}^2+(X_{th}+X_r)^2}},\qquad T_{\max}=\frac{3}{2\omega_s}\frac{|V_{th}|^2}{R_{th}+\sqrt{R_{th}^2+(X_{th}+X_r)^2}}\end{equation}
+
+\subsection{Worked example}
+Lingom et al.\src{2} give a 900 hp, 4385 V, 124 A, \SI{60}{Hz} ESP motor: $R_s=0.034$, $X_s=0.0851$, $R_r=0.043$, $X_m=1.92$ per unit, $L_r=\SI{5.2}{mH}$, $p=2$. The base impedance is $Z_b=\frac{4385/\sqrt3}{124}=\SI{20.4}{\ohm}$. The published ``stator inductance'' in per unit is used as a reactance at \SI{60}{Hz}, where the two are numerically equal.
+
+Solving for the slip that delivers 900 hp (\SI{671}{kW}) with \code{physics/motor.py}:
+\begin{center}\begin{tabular}{lS[table-format=4.3]l}\toprule Slip&0.037&\\Speed&1733&rpm\\\textbf{Current}&120&\textbf{A (nameplate 124 A)}\\Torque&3700&N\,m\\Power factor&0.80&\\Efficiency&0.92&(no core or friction loss)\\\bottomrule\end{tabular}\end{center}
+The current is within 3\% of the nameplate, which supports the parameters and the code. Real efficiency will be lower. This motor has four poles, whereas most ESP motors have two, so use it to check the method and not as our final motor.
+
+\subsection{Dynamic model (for reference)}
+Start-up and harmonics need the $dq$ model. In a frame turning at $\omega_e$, with flux linkages $\lambda$:
+\begin{align*}
+v_{ds}&=R_si_{ds}+\dot\lambda_{ds}-\omega_e\lambda_{qs} & v_{qs}&=R_si_{qs}+\dot\lambda_{qs}+\omega_e\lambda_{ds}\\
+0&=R_ri_{dr}+\dot\lambda_{dr}-(\omega_e-\omega_r)\lambda_{qr} & 0&=R_ri_{qr}+\dot\lambda_{qr}+(\omega_e-\omega_r)\lambda_{dr}
+\end{align*}
+\[T_e=\tfrac32\,p\,(\lambda_{ds}i_{qs}-\lambda_{qs}i_{ds}),\qquad J_m\dot\omega_m=T_e-T_L\]
+Here $\omega_r=p\,\omega_m$ is the electrical rotor speed. A1 works in daily steps, so the steady-state circuit is enough.
+
+\section{Drive, transformer and cable}
+\subsection{Why voltage follows frequency}
+Neglecting $R_s$, $V\approx 2\pi f\,\Psi$. Holding $V/f$ constant keeps the flux $\Psi$, and so the available torque, constant. Pump torque falls as $r^2$, so an ESP is an easy load at low speed.
+
+\subsection{Cable}
+\begin{figure}[H]\centering
+\begin{circuitikz}[scale=.95]
+\draw (0,0) to[sV,l=$V_{\text{surf}}$](0,3)--(1.5,3) to[R,l=$R_c$](4,3) to[L,l=$jX_c$](6.6,3)--(9,3) to[generic,l=Motor](9,0)--(0,0);
+\draw (1.5,3) to[C,l=$C/2$,*-*](1.5,0);\draw (6.6,3) to[C,l=$C/2$,*-*](6.6,0);
+\end{circuitikz}
+\caption{One $\pi$-section of the cable. Several in series model kilometres of cable.}
+\end{figure}
+
+At \SI{60}{Hz} the capacitors matter little. Projecting the drop on the motor voltage gives, line to line,
+\begin{equation}\Delta V\approx\sqrt3\,I\,(R_c\cos\varphi+X_c\sin\varphi)\end{equation}
+Copper resistance rises with temperature ($T$ in \si{\celsius}):
+\begin{equation}R(T)=R_{20}\,\frac{234.5+T}{234.5+20}\end{equation}
+One cable maker\src{4} lists 0.124, 0.156 and \SI{0.248}{\ohm} per 100 ft at \SI{20}{\celsius} for solid No.\,1, 2 and 4 AWG in its table. \textbf{Check the units:} standard copper tables give these values per \emph{1000} ft, so the ``100 ft'' label looks like a misprint.
+
+For the \SI{1.5}{km} cable in\src{2} (\SI{0.160}{\ohm/km}, \SI{0.34}{mH/km}) at 120 A, the drop is \SI{64}{V} at \SI{20}{\celsius} and \SI{77}{V} at \SI{100}{\celsius}. A common sizing limit is \SI{30}{V} per 1000 ft\src{5}.
+
+\subsection{Reflected waves}
+The drive's fast voltage edges travel down the cable as waves:
+\begin{equation}Z_c=\sqrt{\frac{L}{C}},\qquad v=\frac{1}{\sqrt{LC}},\qquad \Gamma=\frac{Z_m-Z_c}{Z_m+Z_c}\end{equation}
+At high frequency the motor looks almost open ($Z_m\gg Z_c$), so $\Gamma\to1$ and the edge nearly doubles: $V_{\text{peak}}=(1+\Gamma)V$. With the values in\src{2} ($C=\SI{0.379}{\micro F/km}$), $Z_c\approx\SI{30}{\ohm}$ and $v\approx\SI{8.8e7}{m/s}$. An edge crosses \SI{1.5}{km} in about \SI{17}{\micro s}, so any rise time shorter than about \SI{34}{\micro s} (a round trip) can produce the full doubling. This is why long-cable ESP drives use sine-wave filters.
+
+\clearpage\section{Heat and insulation life}
+\subsection{Winding temperature}
+In steady state, motor losses equal heat carried away:
+\begin{equation}T_w=T_{\text{fluid}}+R_{th}\,P_{\text{loss}},\qquad R_{th}(q)\approx R_{th,0}\Big(\frac{q_0}{q}\Big)^{0.8}\end{equation}
+The exponent comes from turbulent convection, $\mathrm{Nu}\propto\mathrm{Re}^{0.8}$. It applies only to the film outside the housing, so this form overstates the effect. $R_{th,0}$ is \assumed. \textbf{A worn pump moves less fluid, so its motor runs hotter.} This links mechanical wear to electrical failure.
+
+\subsection{Arrhenius aging}
+Insulation ages by chemical reactions whose rate follows Arrhenius. With absolute temperature $\Theta$:
+\begin{equation}L(\Theta)=B\,e^{E_a/k\Theta}\quad\Rightarrow\quad\frac{L_1}{L_2}=\exp\!\Big[\frac{E_a}{k}\Big(\frac1{\Theta_1}-\frac1{\Theta_2}\Big)\Big]\end{equation}
+For a small rise $\Delta\Theta$, $\frac1{\Theta_1}-\frac1{\Theta_2}\approx\frac{\Delta\Theta}{\Theta^2}$. Life halves when
+\begin{equation}\Delta\Theta_{1/2}=\ln2\,\frac{k\Theta^2}{E_a}\end{equation}
+For $E_a=\SI{1}{eV}$ \assumed{} at \SI{180}{\celsius}, this is about \SI{12}{K}, close to the familiar ``\SI{10}{\celsius} rule'':
+\begin{equation}L(T)=L_{\text{ref}}\,2^{-(T-T_{\text{ref}})/10}\end{equation}
+One manufacturer lists maximum winding temperatures of \SIrange{177}{204}{\celsius} for its ESP motors\src{3}.
+
+\subsection{Adding up damage}
+When temperature varies, assume each day uses up its share of life (Miner's rule). Insulation fails when $D$ reaches 1:
+\begin{equation}D(t)=\int_0^t\frac{d\tau}{L(T_w(\tau))},\qquad D_{k+1}=D_k+\frac{\Delta t}{L(T_{w,k})}\end{equation}
+
+\section{Degradation states and sensors}
+All rates here are \assumed{} until calibrated.
+\begin{align}\text{Wear:}&&\dot w&=k_w\,C_{\text{sand}}\,v^{n},\quad n\approx2\text{--}3\\\text{Scale:}&&\dot s&=k_s\,\xi(t),\quad \xi\text{ random episodes}\\\text{Head:}&&H&=H_{\text{new}}(1-\alpha_ww)(1-\alpha_ss)\end{align}
+\begin{table}[H]\centering\caption{Signals a downhole gauge or the drive can provide, and what moves them.}
+\begin{tabular}{lll}\toprule Signal&Main driver&Failure mode it hints at\\\midrule Intake pressure&Flow drops, intake pressure rises&Wear, scale\\Discharge pressure&Pump head&Wear, scale\\Motor temperature&Load, cooling flow&Insulation\\Current&Shaft power&Gas (falls), sand (rises)\\Current leakage&Insulation resistance&Cable, motor lead, winding\\Vibration&Imbalance&Wear, bearings\\\bottomrule\end{tabular}\end{table}
+
+\section{Reliability}
+\subsection{Weibull life}
+\begin{equation}R(t)=e^{-(t/\eta)^\beta},\qquad h(t)=\frac{f(t)}{R(t)}=\frac\beta\eta\Big(\frac t\eta\Big)^{\beta-1},\qquad \mathbb E[T]=\eta\,\Gamma\!\big(1+\tfrac1\beta\big)\end{equation}
+$\beta<1$ means early failures, $\beta=1$ random failures and $\beta>1$ wear-out. \textbf{Planned replacement can only pay when $\beta>1$}, because otherwise a new pump is no more reliable than the old one. The field model uses $\beta=1.5$ and a mean of 3.5 years \assumed, so $\eta=1277.5/\Gamma(1.667)\approx1415$ days.
+
+\subsection{Life given survival so far}
+\begin{equation}P(T>a+x\mid T>a)=\frac{R(a+x)}{R(a)}\end{equation}
+This gives the remaining useful life of a pump of age $a$ with no sensor data. It is the baseline any machine learning model must beat.
+
+\section{Waiting for the rig}
+\subsection{Pollaczek--Khinchine formula}
+If failures arrive at random at rate $\lambda$ and each job takes a random time $S$, the rig is an M/G/1 queue with load $\rho=\lambda\mathbb E[S]<1$. A new arrival waits for two things:
+\begin{enumerate}[nosep]
+\item the rest of the job in progress, which averages $\frac12\lambda\mathbb E[S^2]$ over all arrivals;
+\item the jobs already queued. By Little's law there are $\lambda W_q$ of them, taking $\lambda W_q\,\mathbb E[S]=\rho W_q$.
+\end{enumerate}
+\begin{equation}W_q=\tfrac12\lambda\mathbb E[S^2]+\rho W_q\quad\Rightarrow\quad W_q=\frac{\lambda\,\mathbb E[S^2]}{2(1-\rho)}\label{eq:pk}\end{equation}
+\textbf{Example.} Jobs last 7--15 days, uniformly: $\mathbb E[S]=11$ and $\mathbb E[S^2]=126.3$. At $\rho=0.6$, $W_q\approx8.6$ days. At $\rho=0.9$ it is about 52 days. Waiting explodes as the rig gets busy, which is why false alarms are so costly.
+
+The automated test compares the simulation with \eqref{eq:pk} in a simplified case. The full field breaks its assumptions, because drilling jobs share the rig and a failed pump cannot fail again.
+
+\section{When is planned replacement worth it?}
+Suppose a planned job costs $c_p$ and an unplanned failure costs $c_f>c_p$, including lost oil while waiting. Replacing at age $\tau$ gives a long-run cost per day of
+\begin{equation}g(\tau)=\frac{c_pR(\tau)+c_f\,[1-R(\tau)]}{\int_0^\tau R(t)\,dt}\end{equation}
+Predictions improve on this by replacing only pumps near failure. For one alarm with probability $\pi$ of being right (precision), acting pays when
+\begin{equation}\pi\,(c_f-c_p) > (1-\pi)\,c_{\text{early}}\quad\Rightarrow\quad\pi^\ast=\frac{c_{\text{early}}}{c_{\text{early}}+c_f-c_p}\label{eq:be}\end{equation}
+where $c_{\text{early}}$ is the value of the pump life thrown away plus the rig time used. This is the single-pump version of the project's question. It ignores the queue: each false alarm also delays every other well, and only the simulation captures that.
+
+\section{Parameters}
+\begin{table}[H]\centering\caption{Well and pump values from\src{1}, Appendix B.}\label{tab:well}
+\begin{tabular}{llll}\toprule Symbol&Meaning&Value&Unit\\\midrule
+$p_r$&Reservoir pressure&$1.26\times10^7$&Pa\\$J$&Productivity index&$2.32\times10^{-9}$&m$^3$/(s\,Pa)\\$\rho$&Fluid density&950&kg/m$^3$\\$\mu$&Viscosity&0.025&Pa\,s\\$h_w$&Vertical depth&1000&m\\$D,\,A$&Pipe diameter, area&0.1016,\;0.008107&m,\;m$^2$\\$L_1,L_2$&Pipe below, above pump&500,\;1200&m\\$c_0,c_1,c_2$&Head curve at 60 Hz&959.7,\;7495.9,\;$-1.2454\times10^6$&m,\;s/m$^2$,\;s$^2$/m$^5$\\$P_{np},I_{np}$&Motor nameplate&162.5,\;65&kW,\;A\\\bottomrule\end{tabular}\end{table}
+
+\section*{Sources}
+\begin{enumerate}[label={[\arabic*]},nosep]
+\item Physics-Informed Echo State Networks for Modeling Controllable Dynamical Systems, Appendix B. \url{https://arxiv.org/abs/2409.19140}
+\item Lingom et al., Electrical Submersible Pumps: A System Modeling Approach for Power Quality Analysis with Variable Frequency Drives, Table II. \url{https://www.osti.gov/servlets/purl/1847523}
+\item SLB, REDA Maximus motor product sheet. \url{https://www.slb.com/-/media/files/al/product-sheet/reda-maximus-bolt-on-motors-ps.ashx}
+\item Kerite (Marmon), Pump Cable Brochure. \url{https://marmoniei.com/wp-content/uploads/2025/02/Kerite-Pump-Cable-Brochure-12.23.pdf}
+\item PetroWiki, ESP power cable (voltage drop and temperature correction). \url{https://petrowiki.org/ESP_power_cable}; Lea, Factors Affecting ESP Run Life (30 V per 1000 ft). \url{https://www.swpshortcourse.org/sites/default/files/papers/27.pdf}
+\end{enumerate}
+Equations without a source number are standard results derived here from first principles.
+\end{document}
